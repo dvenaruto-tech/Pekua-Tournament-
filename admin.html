@@ -1,0 +1,2207 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Admin Panel - Gaming Tournament</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<style>
+
+:root{--primary-bg:#F8F9FA;--secondary-bg:#FFFFFF;--card-bg:#FFFFFF;--text-primary:#212529;--text-secondary:#6C757D;--accent-color:#0D6EFD;--border-color:#DEE2E6;--success-color:#198754;--danger-color:#DC3545;--warning-color:#FFC107;}
+
+body{background:var(--primary-bg);color:var(--text-primary);font-family:'Poppins',sans-serif;padding-top:60px;}
+
+.app-header{position:fixed;top:0;left:0;width:100%;height:60px;background:var(--secondary-bg);display:flex;align-items:center;justify-content:space-between;padding:0 15px;box-shadow:0 2px 5px rgba(0,0,0,.1);z-index:1030;border-bottom:1px solid var(--border-color);}
+
+.menu-toggle-btn{background:none;border:none;color:var(--text-primary);font-size:1.5rem;padding:0 5px;}
+
+.offcanvas-start{background:var(--secondary-bg);width:260px!important;border-right:1px solid var(--border-color);}
+
+.offcanvas-body .nav-link{color:#495057;padding:.75rem 1.2rem;border-left:3px solid transparent;font-size:.92rem;}
+
+.offcanvas-body .nav-link.active,.offcanvas-body .nav-link:hover{color:#000;background:rgba(0,0,0,.04);border-left-color:var(--accent-color);}
+
+.offcanvas-body .nav-link i{margin-right:10px;width:20px;text-align:center;}
+
+.main-content{padding:20px;}
+
+.section{display:none;animation:fadeIn .4s;}
+
+.section.active{display:block;}
+
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+.card{background:var(--card-bg);border:1px solid var(--border-color);box-shadow:0 1px 3px rgba(0,0,0,.05);}
+
+.table>:not(caption)>*>*{background:transparent!important;border-bottom-color:var(--border-color);}
+
+.table th{color:var(--text-secondary);font-weight:500;padding:.75rem 1rem;}
+
+.table td{vertical-align:middle;padding:.65rem 1rem;}
+
+.table-hover>tbody>tr:hover>*{background:rgba(0,0,0,.025)!important;}
+
+.form-control,.form-select{background:var(--secondary-bg);color:var(--text-primary);border:1px solid var(--border-color);}
+
+.form-control:focus,.form-select:focus{background:var(--secondary-bg);border-color:var(--accent-color);box-shadow:0 0 0 .2rem rgba(13,110,253,.2);}
+
+.modal-content{background:var(--secondary-bg);color:var(--text-primary);border:1px solid var(--border-color);}
+
+.modal-header,.modal-footer{border-color:var(--border-color);}
+
+.badge{font-size:.75em;}
+
+.dash-card-icon{font-size:2.2rem;opacity:.15;position:absolute;right:15px;top:50%;transform:translateY(-50%);}
+
+.card-body{position:relative;}
+
+.login-container{max-width:400px;margin:10vh auto;}
+
+#adminLoader{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(255,255,255,.6);display:none;justify-content:center;align-items:center;z-index:9999;}
+
+.spinner-border{color:var(--accent-color);}
+
+.stat-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border-color);}
+
+.stat-row:last-child{border-bottom:none;}
+
+.winner-row{display:flex;gap:10px;align-items:center;margin-bottom:8px;}
+
+.winner-row input{flex:1;}
+
+</style>
+
+</head>
+
+<body>
+
+
+
+<div id="adminLoader"><div class="spinner-border" role="status"></div></div>
+
+
+
+<!-- AUTH -->
+
+<div id="auth-container">
+
+  <div id="admin-login-section" style="display:none">
+
+    <div class="container login-container">
+
+      <div class="card shadow-sm">
+
+        <div class="card-body p-4">
+
+          <h2 class="text-center mb-4">Admin Login</h2>
+
+          <div class="mb-3"><label class="form-label">Email</label><input type="email" class="form-control" id="adminEmail"></div>
+
+          <div class="mb-3"><label class="form-label">Password</label><input type="password" class="form-control" id="adminPassword"></div>
+
+          <div id="adminLoginStatus" class="alert mt-3" style="display:none"></div>
+
+          <div class="d-grid"><button class="btn btn-primary" id="adminLoginBtn">Login</button></div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <div id="admin-setup-section" style="display:none">
+
+    <div class="container login-container">
+
+      <div class="card shadow-sm">
+
+        <div class="card-body p-4">
+
+          <h2 class="text-center mb-4">Admin Setup</h2>
+
+          <div class="mb-3"><label class="form-label">Admin Email</label><input type="email" class="form-control" id="setupEmail"></div>
+
+          <div class="mb-3"><label class="form-label">Password</label><input type="password" class="form-control" id="setupPassword"></div>
+
+          <div id="adminSetupStatus" class="alert mt-3" style="display:none"></div>
+
+          <div class="d-grid"><button class="btn btn-success" id="setupBtn">Create Admin</button></div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+
+<!-- MAIN -->
+
+<div id="admin-main-area" style="display:none">
+
+  <header class="app-header">
+
+    <div class="d-flex align-items-center gap-2">
+
+      <button class="menu-toggle-btn" data-bs-toggle="offcanvas" data-bs-target="#adminSidebar"><i class="bi bi-list"></i></button>
+
+      <strong id="adminPageTitle">Dashboard</strong>
+
+    </div>
+
+    <div class="d-flex align-items-center gap-3">
+
+      <small class="text-muted d-none d-sm-inline" id="adminUserEmail"></small>
+
+      <button class="btn btn-sm btn-outline-danger" id="adminLogoutBtn"><i class="bi bi-box-arrow-right"></i> Logout</button>
+
+    </div>
+
+  </header>
+
+
+
+  <!-- Sidebar -->
+
+  <div class="offcanvas offcanvas-start" tabindex="-1" id="adminSidebar">
+
+    <div class="offcanvas-header border-bottom">
+
+      <h5 class="mb-0">Admin Menu</h5>
+
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+
+    </div>
+
+    <div class="offcanvas-body">
+
+      <ul class="nav flex-column">
+
+        <li><a class="nav-link active" href="#" data-section="dashboard-section"><i class="bi bi-speedometer2"></i>Dashboard</a></li>
+
+        <li><a class="nav-link" href="#" data-section="games-section"><i class="bi bi-controller"></i>Games</a></li>
+
+        <li><a class="nav-link" href="#" data-section="promotions-section"><i class="bi bi-images"></i>Promotions</a></li>
+
+        <li><a class="nav-link" href="#" data-section="tournaments-section"><i class="bi bi-trophy"></i>Tournaments</a></li>
+
+        <li><a class="nav-link" href="#" data-section="results-section"><i class="bi bi-camera"></i>Results</a></li>
+
+        <li><a class="nav-link" href="#" data-section="users-section"><i class="bi bi-people"></i>Users</a></li>
+
+        <li><a class="nav-link" href="#" data-section="deposits-section"><i class="bi bi-wallet2"></i>Deposits</a></li>
+
+        <li><a class="nav-link" href="#" data-section="withdrawals-section"><i class="bi bi-cash-coin"></i>Withdrawals <span class="badge bg-danger ms-1" id="pendingWBadge" style="display:none">0</span></a></li>
+
+        <li><a class="nav-link" href="#" data-section="notifications-section"><i class="bi bi-megaphone"></i>Notifications</a></li>
+
+        <li><a class="nav-link" href="#" data-section="settings-section"><i class="bi bi-gear"></i>Settings</a></li>
+
+      </ul>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- MAIN CONTENT -->
+
+  <main class="main-content">
+
+
+
+    <!-- ═══ DASHBOARD ═══ -->
+
+    <section id="dashboard-section" class="section active">
+
+      <h5 class="fw-bold mb-4">Dashboard Overview</h5>
+
+      <div class="row g-3 mb-4" id="dashStatsRow">
+
+        <div class="col-6 col-lg-3"><div class="card text-bg-primary"><div class="card-body"><h6>Total Users</h6><div class="fs-3 fw-bold" id="dStatUsers">--</div><i class="bi bi-people-fill dash-card-icon"></i></div></div></div>
+
+        <div class="col-6 col-lg-3"><div class="card text-bg-info"><div class="card-body"><h6>Active Tours</h6><div class="fs-3 fw-bold" id="dStatTours">--</div><i class="bi bi-trophy-fill dash-card-icon"></i></div></div></div>
+
+        <div class="col-6 col-lg-3"><div class="card text-bg-success"><div class="card-body"><h6>Total Deposit</h6><div class="fs-3 fw-bold" id="dStatDeposit">--</div><i class="bi bi-wallet2 dash-card-icon"></i></div></div></div>
+
+        <div class="col-6 col-lg-3"><div class="card text-bg-warning"><div class="card-body"><h6>Pending Withdraw</h6><div class="fs-3 fw-bold" id="dStatPendingW">--</div><i class="bi bi-hourglass-split dash-card-icon"></i></div></div></div>
+
+        <div class="col-6 col-lg-3"><div class="card text-bg-dark"><div class="card-body"><h6>Net Revenue</h6><div class="fs-3 fw-bold" id="dStatRevenue">--</div><i class="bi bi-currency-exchange dash-card-icon"></i></div></div></div>
+
+        <div class="col-6 col-lg-3"><div class="card text-bg-secondary"><div class="card-body"><h6>Completed Withdraw</h6><div class="fs-3 fw-bold" id="dStatCompW">--</div><i class="bi bi-check-circle-fill dash-card-icon"></i></div></div></div>
+
+        <div class="col-6 col-lg-3"><div class="card text-bg-secondary"><div class="card-body"><h6>Finished Tours</h6><div class="fs-3 fw-bold" id="dStatFinTours">--</div><i class="bi bi-flag-fill dash-card-icon"></i></div></div></div>
+
+        <div class="col-6 col-lg-3"><div class="card text-bg-secondary"><div class="card-body"><h6>Total Withdraw</h6><div class="fs-3 fw-bold" id="dStatTotalW">--</div><i class="bi bi-cash-coin dash-card-icon"></i></div></div></div>
+
+      </div>
+
+      <!-- Revenue Chart -->
+
+      <div class="card mb-4">
+
+        <div class="card-header fw-bold">📈 Last 7 Days Deposits</div>
+
+        <div class="card-body"><canvas id="revenueChart" height="100"></canvas></div>
+
+      </div>
+
+    </section>
+
+
+
+    <!-- ═══ GAMES ═══ -->
+
+    <section id="games-section" class="section">
+
+      <div class="d-flex justify-content-between align-items-center mb-3">
+
+        <h5 class="fw-bold mb-0">Manage Games</h5>
+
+        <button class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#gameModal" onclick="openGameModal()"><i class="bi bi-plus-circle"></i> Add</button>
+
+      </div>
+
+      <div class="card table-responsive">
+
+        <table class="table table-hover mb-0">
+
+          <thead><tr><th>Image</th><th>Name</th><th>Actions</th></tr></thead>
+
+          <tbody id="gamesTableBody"><tr><td colspan="3" class="text-center text-muted py-3">Loading...</td></tr></tbody>
+
+        </table>
+
+      </div>
+
+    </section>
+
+
+
+    <!-- ═══ PROMOTIONS ═══ -->
+
+    <section id="promotions-section" class="section">
+
+      <div class="d-flex justify-content-between align-items-center mb-3">
+
+        <h5 class="fw-bold mb-0">Manage Promotions</h5>
+
+        <button class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#promoModal" onclick="openPromoModal()"><i class="bi bi-plus-circle"></i> Add</button>
+
+      </div>
+
+      <div class="card table-responsive">
+
+        <table class="table table-hover mb-0">
+
+          <thead><tr><th>Image</th><th>Link</th><th>Actions</th></tr></thead>
+
+          <tbody id="promosTableBody"><tr><td colspan="3" class="text-center text-muted py-3">Loading...</td></tr></tbody>
+
+        </table>
+
+      </div>
+
+    </section>
+
+
+
+    <!-- ═══ TOURNAMENTS ═══ -->
+
+    <section id="tournaments-section" class="section">
+
+      <div class="d-flex justify-content-between align-items-center mb-3">
+
+        <h5 class="fw-bold mb-0">Manage Tournaments</h5>
+
+        <button class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#tournamentModal" onclick="openTournamentModal()"><i class="bi bi-plus-circle"></i> Add</button>
+
+      </div>
+
+      <div class="card table-responsive">
+
+        <table class="table table-hover mb-0">
+
+          <thead><tr><th>Name</th><th>Game</th><th>Status</th><th>Players</th><th>Prize</th><th>Actions</th></tr></thead>
+
+          <tbody id="tournamentsTableBody"><tr><td colspan="6" class="text-center text-muted py-3">Loading...</td></tr></tbody>
+
+        </table>
+
+      </div>
+
+    </section>
+
+
+
+    <!-- ═══ RESULTS ═══ -->
+
+    <section id="results-section" class="section">
+
+      <h5 class="fw-bold mb-3">📸 Submitted Results</h5>
+
+      <div id="resultsTourSelect" class="mb-3">
+
+        <select class="form-select" id="resultTournamentSelect" onchange="loadResultsForTournament(this.value)">
+
+          <option value="">-- Select Tournament --</option>
+
+        </select>
+
+      </div>
+
+      <div class="card table-responsive">
+
+        <table class="table table-hover mb-0">
+
+          <thead><tr><th>Player</th><th>Kills</th><th>Screenshot</th><th>Time</th><th>Status</th><th>Actions</th></tr></thead>
+
+          <tbody id="resultsTableBody"><tr><td colspan="6" class="text-center text-muted py-3">Select a tournament to view results.</td></tr></tbody>
+
+        </table>
+
+      </div>
+
+    </section>
+
+
+
+    <!-- ═══ USERS ═══ -->
+
+    <section id="users-section" class="section">
+
+      <div class="d-flex justify-content-between align-items-center mb-3">
+
+        <h5 class="fw-bold mb-0">Manage Users</h5>
+
+        <input type="text" class="form-control form-control-sm" style="max-width:200px" placeholder="Search by name/email..." id="userSearchInput" oninput="filterUsers()">
+
+      </div>
+
+      <div class="card table-responsive">
+
+        <table class="table table-hover mb-0">
+
+          <thead><tr><th>Name</th><th>Email</th><th>Balance</th><th>Winning</th><th>Status</th><th>Actions</th></tr></thead>
+
+          <tbody id="usersTableBody"><tr><td colspan="6" class="text-center text-muted py-3">Loading...</td></tr></tbody>
+
+        </table>
+
+      </div>
+
+    </section>
+
+
+
+    <!-- ═══ DEPOSITS ═══ -->
+
+    <section id="deposits-section" class="section">
+
+      <h5 class="fw-bold mb-3">💳 Deposit History</h5>
+
+      <div class="card table-responsive">
+
+        <table class="table table-hover mb-0">
+
+          <thead><tr><th>User</th><th>Amount</th><th>Method</th><th>Tx ID</th><th>Status</th><th>Time</th></tr></thead>
+
+          <tbody id="depositsTableBody"><tr><td colspan="6" class="text-center text-muted py-3">Loading...</td></tr></tbody>
+
+        </table>
+
+      </div>
+
+    </section>
+
+
+
+    <!-- ═══ WITHDRAWALS ═══ -->
+
+    <section id="withdrawals-section" class="section">
+
+      <h5 class="fw-bold mb-3">💸 Withdrawal Requests</h5>
+
+      <ul class="nav nav-tabs mb-3" id="withdrawTabs">
+
+        <li class="nav-item"><a class="nav-link active" href="#" data-wtab="pending">Pending</a></li>
+
+        <li class="nav-item"><a class="nav-link" href="#" data-wtab="completed">Completed</a></li>
+
+        <li class="nav-item"><a class="nav-link" href="#" data-wtab="rejected">Rejected</a></li>
+
+      </ul>
+
+      <div class="card table-responsive">
+
+        <table class="table table-hover mb-0">
+
+          <thead><tr><th>User</th><th>Amount</th><th>Method</th><th>Account</th><th>Time</th><th>Actions</th></tr></thead>
+
+          <tbody id="withdrawalsTableBody"><tr><td colspan="6" class="text-center text-muted py-3">Loading...</td></tr></tbody>
+
+        </table>
+
+      </div>
+
+    </section>
+
+
+
+    <!-- ═══ NOTIFICATIONS ═══ -->
+
+    <section id="notifications-section" class="section">
+
+      <h5 class="fw-bold mb-3">📢 Send Notification</h5>
+
+      <div class="card p-4" style="max-width:600px">
+
+        <div class="mb-3"><label class="form-label fw-bold">Target</label>
+
+          <select class="form-select" id="notifTarget">
+
+            <option value="all">All Users</option>
+
+            <option value="specific">Specific User (UID)</option>
+
+          </select>
+
+        </div>
+
+        <div class="mb-3" id="specificUidRow" style="display:none">
+
+          <label class="form-label">User UID</label>
+
+          <input type="text" class="form-control" id="notifTargetUid" placeholder="User UID">
+
+        </div>
+
+        <div class="mb-3"><label class="form-label fw-bold">Title</label><input type="text" class="form-control" id="notifTitle" placeholder="Notification title"></div>
+
+        <div class="mb-3"><label class="form-label fw-bold">Message</label><textarea class="form-control" id="notifBody" rows="3" placeholder="Your message..."></textarea></div>
+
+        <div id="notifSendStatus" class="alert" style="display:none"></div>
+
+        <button class="btn btn-primary" id="sendNotifBtn"><i class="bi bi-send"></i> Send Notification</button>
+
+      </div>
+
+    </section>
+
+
+
+    <!-- ═══ SETTINGS ═══ -->
+
+    <section id="settings-section" class="section">
+
+      <h5 class="fw-bold mb-3">⚙️ App Settings</h5>
+
+      <div class="card p-4" style="max-width:600px">
+
+        <div class="mb-3"><label class="form-label fw-bold">App Name</label><input type="text" class="form-control" id="settingAppName"></div>
+
+        <div class="mb-3"><label class="form-label fw-bold">Logo URL</label><input type="url" class="form-control" id="settingLogoUrl"></div>
+
+        <div class="mb-3"><label class="form-label fw-bold">Minimum Withdrawal (৳)</label><input type="number" class="form-control" id="settingMinWithdraw"></div>
+
+        <div class="mb-3"><label class="form-label fw-bold">Referral Bonus (৳)</label><input type="number" class="form-control" id="settingReferralBonus"></div>
+
+        <div class="mb-3"><label class="form-label fw-bold">PhonePe/bKash Number</label><input type="text" class="form-control" id="settingPaymentNumber"></div>
+
+
+
+        <hr>
+
+        <h6 class="fw-bold mb-3">💳 Rupantor Pay Gateway</h6>
+
+        <div class="mb-3">
+
+          <label class="form-label fw-bold">Rupantor Pay API Key</label>
+
+          <div class="input-group">
+
+            <input type="password" class="form-control" id="settingRupantorApiKey" placeholder="API Key এখানে দিন">
+
+            <button class="btn btn-outline-secondary" type="button" id="toggleApiKeyBtn" title="Show/Hide"><i class="bi bi-eye"></i></button>
+
+          </div>
+
+          <small class="text-muted">Rupantor Pay dashboard থেকে API Key নিন। Save করলে Firebase-এ সংরক্ষিত হবে।</small>
+
+        </div>
+
+        <div class="mb-3">
+
+          <label class="form-label fw-bold">Rupantor Pay Gateway</label>
+
+          <div class="form-check form-switch">
+
+            <input class="form-check-input" type="checkbox" id="settingGatewayEnabled" style="width:2.5em;height:1.4em">
+
+            <label class="form-check-label ms-2" for="settingGatewayEnabled">Gateway চালু আছে — User-এ Payment Gateway দেখাবে</label>
+
+          </div>
+
+        </div>
+
+        <div class="mb-3">
+
+          <label class="form-label fw-bold">App URL (Callback এর জন্য)</label>
+
+          <input type="url" class="form-control" id="settingAppUrl" placeholder="https://your-app.web.app">
+
+          <small class="text-muted">Rupantor Pay success/cancel redirect URL। Firebase Hosting URL দিন।</small>
+
+        </div>
+
+
+
+        <div id="settingsStatus" class="alert" style="display:none"></div>
+
+        <button class="btn btn-primary" id="saveSettingsBtn"><i class="bi bi-save"></i> Save Settings</button>
+
+      </div>
+
+    </section>
+
+
+
+  </main>
+
+</div>
+
+
+
+<!-- ═══════════════════ MODALS ═══════════════════ -->
+
+
+
+<!-- Game Modal -->
+
+<div class="modal fade" id="gameModal" tabindex="-1">
+
+  <div class="modal-dialog modal-dialog-centered">
+
+    <div class="modal-content">
+
+      <div class="modal-header"><h5 class="modal-title" id="gameModalTitle">Add Game</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+
+      <div class="modal-body">
+
+        <input type="hidden" id="editGameId">
+
+        <div class="mb-3"><label class="form-label">Game Name</label><input type="text" class="form-control" id="gameNameInput"></div>
+
+        <div class="mb-3"><label class="form-label">Image URL</label><input type="url" class="form-control" id="gameImageInput"></div>
+
+        <div id="gameModalStatus" class="alert" style="display:none"></div>
+
+      </div>
+
+      <div class="modal-footer"><button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary" id="saveGameBtn">Save</button></div>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+
+<!-- Promo Modal -->
+
+<div class="modal fade" id="promoModal" tabindex="-1">
+
+  <div class="modal-dialog modal-dialog-centered">
+
+    <div class="modal-content">
+
+      <div class="modal-header"><h5 class="modal-title">Add Promotion</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+
+      <div class="modal-body">
+
+        <input type="hidden" id="editPromoId">
+
+        <div class="mb-3"><label class="form-label">Image URL</label><input type="url" class="form-control" id="promoImageInput"></div>
+
+        <div class="mb-3"><label class="form-label">Link (optional)</label><input type="url" class="form-control" id="promoLinkInput"></div>
+
+        <div id="promoModalStatus" class="alert" style="display:none"></div>
+
+      </div>
+
+      <div class="modal-footer"><button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary" id="savePromoBtn">Save</button></div>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+
+<!-- Tournament Modal -->
+
+<div class="modal fade" id="tournamentModal" tabindex="-1">
+
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+
+    <div class="modal-content">
+
+      <div class="modal-header"><h5 class="modal-title" id="tModalTitle">Add Tournament</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+
+      <div class="modal-body">
+
+        <input type="hidden" id="editTournamentId">
+
+        <div class="row g-3">
+
+          <div class="col-md-6"><label class="form-label">Tournament Name</label><input type="text" class="form-control" id="tName"></div>
+
+          <div class="col-md-6"><label class="form-label">Game</label><select class="form-select" id="tGame"><option value="">Select game...</option></select></div>
+
+          <div class="col-md-6"><label class="form-label">Type</label><select class="form-select" id="tType"><option>Solo</option><option>Duo</option><option>Squad</option></select></div>
+
+          <div class="col-md-6"><label class="form-label">Status</label><select class="form-select" id="tStatus"><option value="upcoming">Upcoming</option><option value="active">Active</option><option value="finished">Finished</option></select></div>
+
+          <div class="col-md-6"><label class="form-label">Entry Fee (৳)</label><input type="number" class="form-control" id="tEntryFee" value="0" min="0"></div>
+
+          <div class="col-md-6"><label class="form-label">Prize Pool (৳)</label><input type="number" class="form-control" id="tPrizePool" value="0"></div>
+
+          <div class="col-md-6"><label class="form-label">Per Kill Prize (৳)</label><input type="number" class="form-control" id="tKillPrize" value="0"></div>
+
+          <div class="col-md-6"><label class="form-label">Max Players</label><input type="number" class="form-control" id="tMaxPlayers" value="100"></div>
+
+          <div class="col-md-6"><label class="form-label">Start Time</label><input type="datetime-local" class="form-control" id="tStartTime"></div>
+
+          <div class="col-md-6"><label class="form-label">Room ID (optional)</label><input type="text" class="form-control" id="tRoomId"></div>
+
+          <div class="col-md-6"><label class="form-label">Room Password (optional)</label><input type="text" class="form-control" id="tRoomPassword"></div>
+
+          <div class="col-12"><label class="form-label">Rules (optional)</label><textarea class="form-control" id="tRules" rows="3"></textarea></div>
+
+          <div class="col-12"><label class="form-label">Prize Distribution (optional)</label><textarea class="form-control" id="tPrizeDist" rows="3" placeholder="#1 - ৳500&#10;#2 - ৳300&#10;#3 - ৳200"></textarea></div>
+
+        </div>
+
+        <div id="tModalStatus" class="alert mt-3" style="display:none"></div>
+
+      </div>
+
+      <div class="modal-footer"><button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary" id="saveTournamentBtn">Save</button></div>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+
+<!-- Winner Declare Modal -->
+
+<div class="modal fade" id="winnerModal" tabindex="-1">
+
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+
+    <div class="modal-content">
+
+      <div class="modal-header"><h5 class="modal-title">🏆 Declare Winners</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+
+      <div class="modal-body">
+
+        <input type="hidden" id="winnerTournamentId">
+
+        <div id="winnerPlayersContainer">
+
+          <p class="text-muted small mb-3">Player UID এবং prize amount দিন। Prize automatically winningCash-এ যাবে।</p>
+
+          <div id="winnerRowsEl"></div>
+
+          <button class="btn btn-outline-secondary btn-sm mt-2" id="addWinnerRowBtn"><i class="bi bi-plus"></i> Add Row</button>
+
+        </div>
+
+        <div id="winnerStatus" class="alert mt-3" style="display:none"></div>
+
+      </div>
+
+      <div class="modal-footer"><button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button><button class="btn btn-success" id="distributeBtn"><i class="bi bi-trophy"></i> Distribute Prizes</button></div>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+
+<!-- Withdrawal Action Modal -->
+
+<div class="modal fade" id="withdrawActionModal" tabindex="-1">
+
+  <div class="modal-dialog modal-dialog-centered">
+
+    <div class="modal-content">
+
+      <div class="modal-header"><h5 class="modal-title" id="withdrawActionTitle">Process Withdrawal</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+
+      <div class="modal-body">
+
+        <input type="hidden" id="withdrawActionId">
+
+        <div id="withdrawActionInfo" class="mb-3"></div>
+
+        <label class="form-label">Admin Note (optional)</label>
+
+        <input type="text" class="form-control" id="withdrawAdminNote">
+
+        <div id="withdrawActionStatus" class="alert mt-3" style="display:none"></div>
+
+      </div>
+
+      <div class="modal-footer">
+
+        <button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+
+        <button class="btn btn-danger btn-sm" id="rejectWithdrawBtn"><i class="bi bi-x-circle"></i> Reject</button>
+
+        <button class="btn btn-success btn-sm" id="approveWithdrawBtn"><i class="bi bi-check-circle"></i> Approve</button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+
+<!-- Adjust Balance Modal -->
+
+<div class="modal fade" id="adjustBalanceModal" tabindex="-1">
+
+  <div class="modal-dialog modal-dialog-centered">
+
+    <div class="modal-content">
+
+      <div class="modal-header"><h5 class="modal-title">💰 Adjust Balance</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+
+      <div class="modal-body">
+
+        <input type="hidden" id="adjustUid">
+
+        <div id="adjustUserInfo" class="mb-3"></div>
+
+        <div class="mb-3"><label class="form-label">Type</label>
+
+          <select class="form-select" id="adjustType">
+
+            <option value="balance">Deposit Balance</option>
+
+            <option value="winningCash">Winning Cash</option>
+
+          </select>
+
+        </div>
+
+        <div class="mb-3"><label class="form-label">Amount (+ add, - deduct)</label><input type="number" class="form-control" id="adjustAmount"></div>
+
+        <div class="mb-3"><label class="form-label">Note</label><input type="text" class="form-control" id="adjustNote" placeholder="Reason..."></div>
+
+        <div id="adjustStatus" class="alert" style="display:none"></div>
+
+      </div>
+
+      <div class="modal-footer"><button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary" id="adjustSaveBtn">Apply</button></div>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+
+import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+import { getDatabase, ref, get, set, push, update, remove, onValue, query, orderByChild, equalTo } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+
+
+// ══════════════════════════════════════════
+
+// 🔧 YOUR FIREBASE CONFIG
+
+// ══════════════════════════════════════════
+
+const firebaseConfig = {
+
+apiKey: "AIzaSyCVGPWPVTtoh9GmiuzRAzixY-0G4OzTsSU",
+
+authDomain: "pekua-tournament.firebaseapp.com",
+
+databaseURL: "https://pekua-tournament-default-rtdb.firebaseio.com",
+
+projectId: "pekua-tournament",
+
+storageBucket: "pekua-tournament.firebasestorage.app",
+
+messagingSenderId: "284514319284",
+
+appId: "1:284514319284:web:a933e1185b10547ca550e1",
+
+measurementId: "G-W6ZCGQC5QJ"
+
+};
+
+
+
+const app = initializeApp(firebaseConfig);
+
+const auth = getAuth(app);
+
+const db = getDatabase(app);
+
+
+
+// ── Helper: Notification পাঠানো (সরাসরি Firebase) ──
+
+async function sendNotification(uid, payload) {
+
+  const nRef = push(ref(db,`notifications/${uid}`));
+
+  await set(nRef, { ...payload, read: false, timestamp: Date.now() });
+
+}
+
+
+
+// ══════════════════════════════════════════
+
+// HELPERS
+
+// ══════════════════════════════════════════
+
+const $ = id => document.getElementById(id);
+
+const loader = (show) => { $('adminLoader').style.display = show?'flex':'none'; };
+
+const showAlert = (el,msg,type='danger') => { el.className=`alert alert-${type}`; el.textContent=msg; el.style.display='block'; };
+
+const hideAlert = el => el.style.display='none';
+
+const formatTime = ts => { if(!ts) return '-'; const d=new Date(ts); return `${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`; };
+
+
+
+let adminUid = null;
+
+let allUsersCache = [];
+
+let currentWithdrawTab = 'pending';
+
+let revenueChart = null;
+
+
+
+// ══════════════════════════════════════════
+
+// AUTH
+
+// ══════════════════════════════════════════
+
+onAuthStateChanged(auth, async user => {
+
+  if(user) {
+
+    const adminSnap = await get(ref(db,'adminConfig/adminUid'));
+
+    if(!adminSnap.exists() || adminSnap.val()!==user.uid) {
+
+      await signOut(auth);
+
+      showAuthSection('admin-login-section');
+
+      return;
+
+    }
+
+    adminUid = user.uid;
+
+    $('auth-container').style.display='none';
+
+    $('admin-main-area').style.display='block';
+
+    $('adminUserEmail').textContent = user.email;
+
+    loadDashboard();
+
+    listenWithdrawals();
+
+  } else {
+
+    const adminSetupSnap = await get(ref(db,'adminConfig/setupComplete'));
+
+    if(!adminSetupSnap.exists()||!adminSetupSnap.val()) showAuthSection('admin-setup-section');
+
+    else showAuthSection('admin-login-section');
+
+    $('auth-container').style.display='block';
+
+    $('admin-main-area').style.display='none';
+
+  }
+
+});
+
+
+
+function showAuthSection(id) {
+
+  $('admin-setup-section').style.display='none';
+
+  $('admin-login-section').style.display='none';
+
+  $(id).style.display='block';
+
+}
+
+
+
+$('adminLoginBtn').onclick = async () => {
+
+  loader(true);
+
+  try { await signInWithEmailAndPassword(auth,$('adminEmail').value,$('adminPassword').value); }
+
+  catch(err) { showAlert($('adminLoginStatus'),err.message,'danger'); }
+
+  loader(false);
+
+};
+
+
+
+$('setupBtn').onclick = async () => {
+
+  loader(true);
+
+  try {
+
+    const cred = await createUserWithEmailAndPassword(auth,$('setupEmail').value,$('setupPassword').value);
+
+    await set(ref(db,'adminConfig'),{adminUid:cred.user.uid,setupComplete:true});
+
+  } catch(err) { showAlert($('adminSetupStatus'),err.message,'danger'); }
+
+  loader(false);
+
+};
+
+
+
+$('adminLogoutBtn').onclick = async () => { await signOut(auth); };
+
+
+
+// ══════════════════════════════════════════
+
+// NAVIGATION
+
+// ══════════════════════════════════════════
+
+document.querySelectorAll('[data-section]').forEach(el => {
+
+  el.onclick = (e) => {
+
+    e.preventDefault();
+
+    const id = el.dataset.section;
+
+    document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+
+    document.querySelectorAll('[data-section]').forEach(n=>n.classList.remove('active'));
+
+    $(id)?.classList.add('active');
+
+    el.classList.add('active');
+
+    $('adminPageTitle').textContent = el.textContent.trim();
+
+    bootstrap.Offcanvas.getInstance($('adminSidebar'))?.hide();
+
+    // Load section
+
+    if(id==='games-section') loadGames();
+
+    if(id==='promotions-section') loadPromos();
+
+    if(id==='tournaments-section') loadTournaments();
+
+    if(id==='users-section') loadUsers();
+
+    if(id==='deposits-section') loadDeposits();
+
+    if(id==='withdrawals-section') loadWithdrawals('pending');
+
+    if(id==='results-section') loadResultTournamentSelector();
+
+    if(id==='settings-section') loadSettings();
+
+  };
+
+});
+
+
+
+// ══════════════════════════════════════════
+
+// DASHBOARD
+
+// ══════════════════════════════════════════
+
+async function loadDashboard() {
+
+  try {
+
+    loadDashboardFallback();
+
+  } catch(err) {
+
+    console.error('Dashboard error:', err);
+
+  }
+
+}
+
+
+
+async function loadDashboardFallback() {
+
+  const [usersSnap, toursSnap, wSnap, dSnap] = await Promise.all([
+
+    get(ref(db,'users')), get(ref(db,'tournaments')), get(ref(db,'withdrawals')), get(ref(db,'deposits'))
+
+  ]);
+
+  $('dStatUsers').textContent = usersSnap.exists()?Object.keys(usersSnap.val()).length:0;
+
+  const tList = toursSnap.exists()?Object.values(toursSnap.val()):[];
+
+  $('dStatTours').textContent = tList.filter(t=>t.status==='upcoming'||t.status==='active').length;
+
+  $('dStatFinTours').textContent = tList.filter(t=>t.status==='finished').length;
+
+  const wList = wSnap.exists()?Object.values(wSnap.val()):[];
+
+  $('dStatPendingW').textContent = wList.filter(w=>w.status==='pending').length;
+
+  $('dStatCompW').textContent = wList.filter(w=>w.status==='completed').length;
+
+  const dList = dSnap.exists()?Object.values(dSnap.val()):[];
+
+  const td = dList.filter(d=>d.status==='completed').reduce((s,d)=>s+(d.amount||0),0);
+
+  const tw = wList.filter(w=>w.status==='completed').reduce((s,w)=>s+(w.amount||0),0);
+
+  $('dStatDeposit').textContent='৳'+td;
+
+  $('dStatTotalW').textContent='৳'+tw;
+
+  $('dStatRevenue').textContent='৳'+(td-tw);
+
+  renderRevenueChart([]);
+
+}
+
+
+
+function renderRevenueChart(data) {
+
+  const ctx = $('revenueChart').getContext('2d');
+
+  if(revenueChart) revenueChart.destroy();
+
+  revenueChart = new Chart(ctx, {
+
+    type:'bar',
+
+    data:{
+
+      labels: data.map(d=>d.label),
+
+      datasets:[{label:'Deposits (৳)',data:data.map(d=>d.amount),backgroundColor:'rgba(13,110,253,.6)',borderRadius:4}]
+
+    },
+
+    options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}}
+
+  });
+
+}
+
+
+
+// ══════════════════════════════════════════
+
+// GAMES
+
+// ══════════════════════════════════════════
+
+async function loadGames() {
+
+  const snap = await get(ref(db,'games'));
+
+  const tbody = $('gamesTableBody');
+
+  if(!snap.exists()) { tbody.innerHTML='<tr><td colspan="3" class="text-center text-muted">No games.</td></tr>'; return; }
+
+  tbody.innerHTML = Object.entries(snap.val()).map(([id,g])=>`
+
+    <tr>
+
+      <td><img src="${g.imageUrl}" style="width:60px;height:40px;object-fit:cover;border-radius:4px;border:1px solid var(--border-color)"></td>
+
+      <td>${g.name}</td>
+
+      <td><button class="btn btn-sm btn-outline-primary me-1" onclick="openGameModal('${id}')"><i class="bi bi-pencil"></i></button>
+
+          <button class="btn btn-sm btn-outline-danger" onclick="deleteItem('games','${id}',loadGames)"><i class="bi bi-trash"></i></button></td>
+
+    </tr>`).join('');
+
+}
+
+
+
+window.openGameModal = async (id='') => {
+
+  $('editGameId').value=id; $('gameModalTitle').textContent=id?'Edit Game':'Add Game';
+
+  $('gameNameInput').value=''; $('gameImageInput').value='';
+
+  if(id) { const snap=await get(ref(db,`games/${id}`)); if(snap.exists()){const g=snap.val();$('gameNameInput').value=g.name;$('gameImageInput').value=g.imageUrl;} }
+
+  hideAlert($('gameModalStatus'));
+
+  new bootstrap.Modal($('gameModal')).show();
+
+};
+
+
+
+$('saveGameBtn').onclick = async () => {
+
+  const id=$('editGameId').value, name=$('gameNameInput').value.trim(), img=$('gameImageInput').value.trim();
+
+  if(!name||!img){showAlert($('gameModalStatus'),'All fields required','warning');return;}
+
+  loader(true);
+
+  try {
+
+    if(id) await update(ref(db,`games/${id}`),{name,imageUrl:img});
+
+    else await push(ref(db,'games'),{name,imageUrl:img});
+
+    bootstrap.Modal.getInstance($('gameModal'))?.hide();
+
+    loadGames();
+
+  }catch(err){showAlert($('gameModalStatus'),err.message,'danger');}
+
+  loader(false);
+
+};
+
+
+
+// ══════════════════════════════════════════
+
+// PROMOTIONS
+
+// ══════════════════════════════════════════
+
+async function loadPromos() {
+
+  const snap = await get(ref(db,'promotions'));
+
+  const tbody = $('promosTableBody');
+
+  if(!snap.exists()){tbody.innerHTML='<tr><td colspan="3" class="text-center text-muted">No promotions.</td></tr>';return;}
+
+  tbody.innerHTML=Object.entries(snap.val()).map(([id,p])=>`
+
+    <tr>
+
+      <td><img src="${p.imageUrl}" style="width:80px;height:50px;object-fit:cover;border-radius:4px"></td>
+
+      <td><a href="${p.link||'#'}" target="_blank" class="text-truncate d-inline-block" style="max-width:200px">${p.link||'-'}</a></td>
+
+      <td><button class="btn btn-sm btn-outline-primary me-1" onclick="openPromoModal('${id}')"><i class="bi bi-pencil"></i></button>
+
+          <button class="btn btn-sm btn-outline-danger" onclick="deleteItem('promotions','${id}',loadPromos)"><i class="bi bi-trash"></i></button></td>
+
+    </tr>`).join('');
+
+}
+
+
+
+window.openPromoModal = async (id='') => {
+
+  $('editPromoId').value=id; $('promoImageInput').value=''; $('promoLinkInput').value='';
+
+  if(id){const snap=await get(ref(db,`promotions/${id}`));if(snap.exists()){const p=snap.val();$('promoImageInput').value=p.imageUrl;$('promoLinkInput').value=p.link||'';}}
+
+  hideAlert($('promoModalStatus'));
+
+  new bootstrap.Modal($('promoModal')).show();
+
+};
+
+
+
+$('savePromoBtn').onclick = async () => {
+
+  const id=$('editPromoId').value, img=$('promoImageInput').value.trim(), link=$('promoLinkInput').value.trim();
+
+  if(!img){showAlert($('promoModalStatus'),'Image URL required','warning');return;}
+
+  loader(true);
+
+  try {
+
+    if(id) await update(ref(db,`promotions/${id}`),{imageUrl:img,link});
+
+    else await push(ref(db,'promotions'),{imageUrl:img,link});
+
+    bootstrap.Modal.getInstance($('promoModal'))?.hide();
+
+    loadPromos();
+
+  }catch(err){showAlert($('promoModalStatus'),err.message,'danger');}
+
+  loader(false);
+
+};
+
+
+
+// ══════════════════════════════════════════
+
+// TOURNAMENTS
+
+// ══════════════════════════════════════════
+
+async function loadTournaments() {
+
+  const snap = await get(ref(db,'tournaments'));
+
+  const tbody = $('tournamentsTableBody');
+
+  if(!snap.exists()){tbody.innerHTML='<tr><td colspan="6" class="text-center text-muted">No tournaments.</td></tr>';return;}
+
+  const statusColors = {upcoming:'primary',active:'success',finished:'secondary'};
+
+  tbody.innerHTML=Object.entries(snap.val()).map(([id,t])=>`
+
+    <tr>
+
+      <td><strong>${t.name}</strong></td>
+
+      <td>${t.gameName||'-'}</td>
+
+      <td><span class="badge text-bg-${statusColors[t.status]||'secondary'}">${t.status}</span></td>
+
+      <td>${Object.keys(t.registeredPlayers||{}).length}/${t.maxPlayers||100}</td>
+
+      <td>৳${t.prizePool||0}</td>
+
+      <td>
+
+        <button class="btn btn-sm btn-outline-primary me-1 mb-1" onclick="openTournamentModal('${id}')"><i class="bi bi-pencil"></i></button>
+
+        <button class="btn btn-sm btn-outline-success me-1 mb-1" onclick="openWinnerModal('${id}')"><i class="bi bi-trophy"></i></button>
+
+        <button class="btn btn-sm btn-outline-danger mb-1" onclick="deleteItem('tournaments','${id}',loadTournaments)"><i class="bi bi-trash"></i></button>
+
+      </td>
+
+    </tr>`).join('');
+
+}
+
+
+
+window.openTournamentModal = async (id='') => {
+
+  $('editTournamentId').value=id; $('tModalTitle').textContent=id?'Edit Tournament':'Add Tournament';
+
+  ['tName','tGame','tType','tStatus','tEntryFee','tPrizePool','tKillPrize','tMaxPlayers','tStartTime','tRoomId','tRoomPassword','tRules','tPrizeDist'].forEach(f=>$(f).value='');
+
+  // Load games into select
+
+  const gSnap=await get(ref(db,'games'));
+
+  $('tGame').innerHTML='<option value="">Select game...</option>';
+
+  if(gSnap.exists()) Object.values(gSnap.val()).forEach(g=>{ const o=document.createElement('option'); o.value=g.name; o.textContent=g.name; $('tGame').appendChild(o); });
+
+  if(id){
+
+    const snap=await get(ref(db,`tournaments/${id}`));
+
+    if(snap.exists()){
+
+      const t=snap.val();
+
+      $('tName').value=t.name||''; $('tGame').value=t.gameName||''; $('tType').value=t.type||'Solo';
+
+      $('tStatus').value=t.status||'upcoming'; $('tEntryFee').value=t.entryFee||0;
+
+      $('tPrizePool').value=t.prizePool||0; $('tKillPrize').value=t.killPrize||0;
+
+      $('tMaxPlayers').value=t.maxPlayers||100;
+
+      if(t.startTime) $('tStartTime').value=new Date(t.startTime).toISOString().slice(0,16);
+
+      $('tRoomId').value=t.roomId||''; $('tRoomPassword').value=t.roomPassword||'';
+
+      $('tRules').value=t.rules||''; $('tPrizeDist').value=t.prizeDistribution||'';
+
+    }
+
+  }
+
+  hideAlert($('tModalStatus'));
+
+  new bootstrap.Modal($('tournamentModal')).show();
+
+};
+
+
+
+$('saveTournamentBtn').onclick = async () => {
+
+  const id=$('editTournamentId').value;
+
+  const name=$('tName').value.trim();
+
+  if(!name){showAlert($('tModalStatus'),'Name required','warning');return;}
+
+  const data={
+
+    name, gameName:$('tGame').value, type:$('tType').value, status:$('tStatus').value,
+
+    entryFee:parseFloat($('tEntryFee').value)||0, prizePool:parseFloat($('tPrizePool').value)||0,
+
+    killPrize:parseFloat($('tKillPrize').value)||0, maxPlayers:parseInt($('tMaxPlayers').value)||100,
+
+    startTime:$('tStartTime').value?new Date($('tStartTime').value).getTime():null,
+
+    roomId:$('tRoomId').value.trim(), roomPassword:$('tRoomPassword').value.trim(),
+
+    rules:$('tRules').value.trim(), prizeDistribution:$('tPrizeDist').value.trim(),
+
+    updatedAt:Date.now()
+
+  };
+
+  loader(true);
+
+  try {
+
+    if(id) await update(ref(db,`tournaments/${id}`),data);
+
+    else { const r=push(ref(db,'tournaments')); data.id=r.key; data.createdAt=Date.now(); await set(r,data); }
+
+    bootstrap.Modal.getInstance($('tournamentModal'))?.hide();
+
+    loadTournaments();
+
+  }catch(err){showAlert($('tModalStatus'),err.message,'danger');}
+
+  loader(false);
+
+};
+
+
+
+// ══════════════════════════════════════════
+
+// WINNER DECLARE
+
+// ══════════════════════════════════════════
+
+let winnerRowCount = 0;
+
+window.openWinnerModal = async (tId) => {
+
+  $('winnerTournamentId').value=tId;
+
+  $('winnerRowsEl').innerHTML='';
+
+  winnerRowCount=0;
+
+  hideAlert($('winnerStatus'));
+
+  // Load registered players
+
+  const snap=await get(ref(db,`tournaments/${tId}/registeredPlayers`));
+
+  const players = snap.exists()?Object.entries(snap.val()):[];
+
+  // Pre-fill first 3 rows
+
+  [1,2,3].forEach(rank=>{
+
+    addWinnerRow(rank, players[rank-1]?players[rank-1][0]:'', players[rank-1]?players[rank-1][1]?.displayName:'');
+
+  });
+
+  new bootstrap.Modal($('winnerModal')).show();
+
+};
+
+
+
+function addWinnerRow(rank='', uid='', displayName='') {
+
+  winnerRowCount++;
+
+  const div=document.createElement('div');
+
+  div.className='winner-row';
+
+  div.id=`wrow${winnerRowCount}`;
+
+  div.innerHTML=`
+
+    <input type="number" class="form-control form-control-sm" style="max-width:60px" value="${rank}" placeholder="#" title="Rank">
+
+    <input type="text" class="form-control form-control-sm" value="${uid}" placeholder="User UID" title="UID">
+
+    <input type="text" class="form-control form-control-sm" value="${displayName}" placeholder="Name (optional)">
+
+    <input type="number" class="form-control form-control-sm" style="max-width:90px" placeholder="৳ Prize">
+
+    <button class="btn btn-sm btn-outline-danger" onclick="this.parentElement.remove()"><i class="bi bi-trash"></i></button>`;
+
+  $('winnerRowsEl').appendChild(div);
+
+}
+
+
+
+$('addWinnerRowBtn').onclick=()=>addWinnerRow();
+
+
+
+$('distributeBtn').onclick=async()=>{
+
+  const tId=$('winnerTournamentId').value;
+
+  const rows=[...$('winnerRowsEl').querySelectorAll('.winner-row')];
+
+  const winners=[];
+
+  for(const row of rows){
+
+    const inputs=row.querySelectorAll('input');
+
+    const rank=parseInt(inputs[0].value), uid=inputs[1].value.trim(), displayName=inputs[2].value.trim(), prize=parseFloat(inputs[3].value);
+
+    if(uid&&prize>0) winners.push({rank,uid,displayName,prize});
+
+  }
+
+  if(!winners.length){showAlert($('winnerStatus'),'At least one winner required','warning');return;}
+
+  if(!confirm(`${winners.length} জন winner-এর মধ্যে prizes distribute করব?`)) return;
+
+  loader(true);
+
+  try {
+
+    const tourSnap = await get(ref(db,`tournaments/${tId}`));
+
+    const tournament = tourSnap.val();
+
+    let successCount = 0;
+
+    for(const w of winners) {
+
+      const { uid, rank, prize } = w;
+
+      if(!uid || !prize || prize <= 0) continue;
+
+      try {
+
+        // winningCash যোগ করো
+
+        const wcSnap = await get(ref(db,`users/${uid}/winningCash`));
+
+        await update(ref(db,`users/${uid}`),{ winningCash: (wcSnap.val()||0)+parseFloat(prize) });
+
+        // Transaction save
+
+        const txRef = push(ref(db,`transactions/${uid}`));
+
+        await set(txRef,{ type:'prize', amount:prize, description:`🏆 ${tournament?.name||tId} - Rank #${rank}`, tournamentId:tId, rank, status:'completed', timestamp:Date.now() });
+
+        // Notification
+
+        await sendNotification(uid,{ title:`🏆 Prize Won! ৳${prize}`, body:`${tournament?.name||tId} - তুমি #${rank} হয়েছ! ৳${prize} winning cash যোগ হয়েছে।`, type:'prize' });
+
+        successCount++;
+
+      } catch(e){ console.error('Prize error for',uid,e); }
+
+    }
+
+    // Tournament finish
+
+    await update(ref(db,`tournaments/${tId}`),{ status:'finished', winnersAnnounced:true, winnersData:winners, finishedAt:Date.now() });
+
+    showAlert($('winnerStatus'),`✅ Done! ${successCount}/${winners.length} success.`,'success');
+
+    setTimeout(()=>{bootstrap.Modal.getInstance($('winnerModal'))?.hide();loadTournaments();},2000);
+
+  }catch(err){showAlert($('winnerStatus'),err.message,'danger');}
+
+  loader(false);
+
+};
+
+
+
+// ══════════════════════════════════════════
+
+// RESULTS
+
+// ══════════════════════════════════════════
+
+async function loadResultTournamentSelector() {
+
+  const snap=await get(ref(db,'tournaments'));
+
+  const sel=$('resultTournamentSelect');
+
+  sel.innerHTML='<option value="">-- Select Tournament --</option>';
+
+  if(!snap.exists()) return;
+
+  Object.entries(snap.val()).forEach(([id,t])=>{
+
+    const o=document.createElement('option'); o.value=id; o.textContent=`${t.name} (${t.status})`; sel.appendChild(o);
+
+  });
+
+}
+
+
+
+window.loadResultsForTournament = async (tId) => {
+
+  if(!tId){$('resultsTableBody').innerHTML='<tr><td colspan="6" class="text-center text-muted">Select a tournament.</td></tr>';return;}
+
+  const snap=await get(ref(db,`results/${tId}`));
+
+  const tbody=$('resultsTableBody');
+
+  if(!snap.exists()){tbody.innerHTML='<tr><td colspan="6" class="text-center text-muted">No results submitted.</td></tr>';return;}
+
+  tbody.innerHTML=Object.entries(snap.val()).map(([rid,r])=>`
+
+    <tr>
+
+      <td>${r.displayName||r.userId}</td>
+
+      <td>${r.killCount||0}</td>
+
+      <td><button class="btn btn-sm btn-outline-info" onclick="viewScreenshot('${rid}','${tId}')"><i class="bi bi-image"></i> View</button></td>
+
+      <td>${formatTime(r.submittedAt)}</td>
+
+      <td><span class="badge text-bg-${r.status==='approved'?'success':r.status==='rejected'?'danger':'warning'}">${r.status||'pending'}</span></td>
+
+      <td>
+
+        <button class="btn btn-sm btn-success btn-outline-success me-1" onclick="approveResult('${tId}','${rid}')"><i class="bi bi-check"></i></button>
+
+        <button class="btn btn-sm btn-outline-danger" onclick="rejectResult('${tId}','${rid}')"><i class="bi bi-x"></i></button>
+
+      </td>
+
+    </tr>`).join('');
+
+};
+
+
+
+window.viewScreenshot = async (rid, tId) => {
+
+  const snap=await get(ref(db,`results/${tId}/${rid}`));
+
+  if(!snap.exists()) return;
+
+  const r=snap.val();
+
+  const w=window.open('','_blank');
+
+  w.document.write(`<img src="${r.screenshotBase64}" style="max-width:100%;"><p>Kills: ${r.killCount}</p>`);
+
+};
+
+window.approveResult = async (tId,rid) => { await update(ref(db,`results/${tId}/${rid}`),{status:'approved'}); loadResultsForTournament(tId); };
+
+window.rejectResult = async (tId,rid) => { await update(ref(db,`results/${tId}/${rid}`),{status:'rejected'}); loadResultsForTournament(tId); };
+
+
+
+// ══════════════════════════════════════════
+
+// USERS
+
+// ══════════════════════════════════════════
+
+async function loadUsers() {
+
+  const snap=await get(ref(db,'users'));
+
+  allUsersCache=snap.exists()?Object.values(snap.val()):[];
+
+  renderUsersTable(allUsersCache);
+
+}
+
+
+
+function renderUsersTable(users) {
+
+  const tbody=$('usersTableBody');
+
+  if(!users.length){tbody.innerHTML='<tr><td colspan="6" class="text-center text-muted">No users.</td></tr>';return;}
+
+  tbody.innerHTML=users.map(u=>`
+
+    <tr>
+
+      <td>${u.displayName||'-'}</td>
+
+      <td><small>${u.email}</small></td>
+
+      <td>৳${u.balance||0}</td>
+
+      <td>৳${u.winningCash||0}</td>
+
+      <td><span class="badge text-bg-${u.isBanned?'danger':'success'}">${u.isBanned?'Banned':'Active'}</span></td>
+
+      <td>
+
+        <button class="btn btn-sm btn-outline-secondary me-1 mb-1" onclick="openAdjustBalance('${u.uid}','${u.displayName||'User'}',${u.balance||0},${u.winningCash||0})"><i class="bi bi-wallet2"></i></button>
+
+        <button class="btn btn-sm ${u.isBanned?'btn-outline-success':'btn-outline-danger'} mb-1" onclick="toggleBan('${u.uid}',${!!u.isBanned})">
+
+          <i class="bi ${u.isBanned?'bi-unlock':'bi-ban'}"></i> ${u.isBanned?'Unban':'Ban'}
+
+        </button>
+
+      </td>
+
+    </tr>`).join('');
+
+}
+
+
+
+window.filterUsers = () => {
+
+  const q=$('userSearchInput').value.toLowerCase();
+
+  renderUsersTable(allUsersCache.filter(u=>(u.displayName||'').toLowerCase().includes(q)||(u.email||'').toLowerCase().includes(q)));
+
+};
+
+
+
+window.toggleBan = async (uid, isBanned) => {
+
+  if(!confirm(`${isBanned?'Unban':'Ban'} this user?`)) return;
+
+  loader(true);
+
+  try {
+
+    await update(ref(db,`users/${uid}`),{ isBanned: !isBanned, bannedAt: !isBanned ? Date.now() : null });
+
+    if(!isBanned) await sendNotification(uid,{ title:'⛔ Account Banned', body:'আপনার অ্যাকাউন্ট suspend করা হয়েছে।', type:'ban' });
+
+    loadUsers();
+
+  } catch(err) { alert(err.message); }
+
+  loader(false);
+
+};
+
+
+
+window.openAdjustBalance = (uid, name, bal, wc) => {
+
+  $('adjustUid').value=uid;
+
+  $('adjustUserInfo').innerHTML=`<strong>${name}</strong><br><small>Balance: ৳${bal} | Winning: ৳${wc}</small>`;
+
+  $('adjustAmount').value=''; $('adjustNote').value='';
+
+  hideAlert($('adjustStatus'));
+
+  new bootstrap.Modal($('adjustBalanceModal')).show();
+
+};
+
+
+
+$('adjustSaveBtn').onclick = async () => {
+
+  const uid=$('adjustUid').value, type=$('adjustType').value, amount=parseFloat($('adjustAmount').value), note=$('adjustNote').value.trim();
+
+  if(!amount||isNaN(amount)){showAlert($('adjustStatus'),'Amount দিন','warning');return;}
+
+  loader(true);
+
+  try {
+
+    const uSnap=await get(ref(db,`users/${uid}`));
+
+    const u=uSnap.val();
+
+    const current=u[type]||0;
+
+    const newVal=Math.max(0, current+amount);
+
+    await update(ref(db,`users/${uid}`),{[type]:newVal});
+
+    await push(ref(db,`transactions/${uid}`),{type:'admin_adjust',amount,description:note||`Admin adjusted ${type}`,status:'completed',timestamp:Date.now()});
+
+    showAlert($('adjustStatus'),`✅ Done! New ${type}: ৳${newVal}`,'success');
+
+    setTimeout(()=>{bootstrap.Modal.getInstance($('adjustBalanceModal'))?.hide();loadUsers();},1500);
+
+  }catch(err){showAlert($('adjustStatus'),err.message,'danger');}
+
+  loader(false);
+
+};
+
+
+
+// ══════════════════════════════════════════
+
+// DEPOSITS
+
+// ══════════════════════════════════════════
+
+async function loadDeposits() {
+
+  const snap=await get(ref(db,'deposits'));
+
+  const tbody=$('depositsTableBody');
+
+  if(!snap.exists()){tbody.innerHTML='<tr><td colspan="6" class="text-center text-muted">No deposits.</td></tr>';return;}
+
+  const deps=Object.values(snap.val()).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+
+  const statusColors={completed:'success',pending:'warning',failed:'danger'};
+
+  tbody.innerHTML=deps.map(d=>`
+
+    <tr>
+
+      <td><small>${d.userName||d.userId}</small></td>
+
+      <td>৳${d.amount}</td>
+
+      <td>${d.paymentMethod||'-'}</td>
+
+      <td><small>${d.transaction_id||'-'}</small></td>
+
+      <td><span class="badge text-bg-${statusColors[d.status]||'secondary'}">${d.status}</span></td>
+
+      <td><small>${formatTime(d.createdAt)}</small></td>
+
+    </tr>`).join('');
+
+}
+
+
+
+// ══════════════════════════════════════════
+
+// WITHDRAWALS
+
+// ══════════════════════════════════════════
+
+function listenWithdrawals() {
+
+  onValue(ref(db,'withdrawals'), snap => {
+
+    if(!snap.exists()) return;
+
+    const pending=Object.values(snap.val()).filter(w=>w.status==='pending').length;
+
+    const badge=$('pendingWBadge');
+
+    badge.style.display = pending>0?'inline':'none';
+
+    badge.textContent=pending;
+
+  });
+
+}
+
+
+
+async function loadWithdrawals(tab) {
+
+  currentWithdrawTab=tab;
+
+  document.querySelectorAll('[data-wtab]').forEach(t=>t.classList.toggle('active',t.dataset.wtab===tab));
+
+  const snap=await get(ref(db,'withdrawals'));
+
+  const tbody=$('withdrawalsTableBody');
+
+  if(!snap.exists()){tbody.innerHTML='<tr><td colspan="6" class="text-center text-muted">No withdrawals.</td></tr>';return;}
+
+  const list=Object.values(snap.val()).filter(w=>w.status===tab).sort((a,b)=>(b.requestTimestamp||0)-(a.requestTimestamp||0));
+
+  if(!list.length){tbody.innerHTML=`<tr><td colspan="6" class="text-center text-muted">No ${tab} withdrawals.</td></tr>`;return;}
+
+  tbody.innerHTML=list.map(w=>`
+
+    <tr>
+
+      <td>${w.userName||'-'}<br><small class="text-muted">${w.userEmail||''}</small></td>
+
+      <td><strong>৳${w.amount}</strong></td>
+
+      <td>${w.method||'-'}</td>
+
+      <td>${w.accountNumber||'-'}</td>
+
+      <td><small>${formatTime(w.requestTimestamp)}</small></td>
+
+      <td>${tab==='pending'?`<button class="btn btn-sm btn-primary" onclick="openWithdrawAction('${w.withdrawalId||w.key}','${w.userName||''}',${w.amount})"><i class="bi bi-arrow-right-circle"></i> Process</button>`:'<span class="text-muted">-</span>'}</td>
+
+    </tr>`).join('');
+
+}
+
+
+
+window.openWithdrawAction = (id,name,amount) => {
+
+  $('withdrawActionId').value=id;
+
+  $('withdrawActionTitle').textContent=`Process: ${name}`;
+
+  $('withdrawActionInfo').innerHTML=`<div class="alert alert-info">Amount: <strong>৳${amount}</strong><br>Send money to user's account before approving.</div>`;
+
+  $('withdrawAdminNote').value='';
+
+  hideAlert($('withdrawActionStatus'));
+
+  new bootstrap.Modal($('withdrawActionModal')).show();
+
+};
+
+
+
+const processWithdraw = async (action) => {
+
+  const id=$('withdrawActionId').value, note=$('withdrawAdminNote').value.trim();
+
+  loader(true);
+
+  try {
+
+    const wSnap = await get(ref(db,`withdrawals/${id}`));
+
+    const w = wSnap.val();
+
+    if(!w) throw new Error('Withdrawal not found.');
+
+    if(w.status !== 'pending') throw new Error('Already processed.');
+
+    const { userId, amount } = w;
+
+
+
+    if(action === 'approve') {
+
+      await update(ref(db,`withdrawals/${id}`),{ status:'completed', adminNote:note||'', processedAt:Date.now() });
+
+      const txRef = push(ref(db,`transactions/${userId}`));
+
+      await set(txRef,{ type:'withdrawal', amount:-amount, description:'Withdrawal approved', withdrawalId:id, status:'completed', timestamp:Date.now() });
+
+      await sendNotification(userId,{ title:'✅ Withdrawal Approved!', body:`আপনার ৳${amount} withdrawal অনুমোদিত হয়েছে।`, type:'withdrawal_approved' });
+
+    } else {
+
+      // Reject → winningCash ফেরত দাও
+
+      const wcSnap = await get(ref(db,`users/${userId}/winningCash`));
+
+      await update(ref(db,`users/${userId}`),{ winningCash:(wcSnap.val()||0)+parseFloat(amount) });
+
+      await update(ref(db,`withdrawals/${id}`),{ status:'rejected', adminNote:note||'', processedAt:Date.now() });
+
+      const txRef = push(ref(db,`transactions/${userId}`));
+
+      await set(txRef,{ type:'withdrawal_refund', amount, description:`Withdrawal rejected: ${note||'No reason'}`, withdrawalId:id, status:'refunded', timestamp:Date.now() });
+
+      await sendNotification(userId,{ title:'❌ Withdrawal Rejected', body:`আপনার ৳${amount} withdrawal প্রত্যাখ্যাত। টাকা ফেরত দেওয়া হয়েছে।`, type:'withdrawal_rejected' });
+
+    }
+
+    showAlert($('withdrawActionStatus'),`✅ ${action==='approve'?'Approved':'Rejected'}!`,'success');
+
+    setTimeout(()=>{bootstrap.Modal.getInstance($('withdrawActionModal'))?.hide();loadWithdrawals('pending');},1500);
+
+  }catch(err){showAlert($('withdrawActionStatus'),err.message,'danger');}
+
+  loader(false);
+
+};
+
+$('approveWithdrawBtn').onclick=()=>processWithdraw('approve');
+
+$('rejectWithdrawBtn').onclick=()=>processWithdraw('reject');
+
+
+
+document.querySelectorAll('[data-wtab]').forEach(t=>{
+
+  t.onclick=(e)=>{e.preventDefault();loadWithdrawals(t.dataset.wtab);};
+
+});
+
+
+
+// ══════════════════════════════════════════
+
+// NOTIFICATIONS
+
+// ══════════════════════════════════════════
+
+$('notifTarget').onchange = () => {
+
+  $('specificUidRow').style.display=$('notifTarget').value==='specific'?'block':'none';
+
+};
+
+
+
+$('sendNotifBtn').onclick = async () => {
+
+  const title=$('notifTitle').value.trim(), body=$('notifBody').value.trim();
+
+  const target=$('notifTarget').value, uid=target==='specific'?$('notifTargetUid').value.trim():null;
+
+  if(!title||!body){showAlert($('notifSendStatus'),'Title & message required','warning');return;}
+
+  loader(true);
+
+  try {
+
+    if(uid) {
+
+      await sendNotification(uid, { title, body, type:'admin' });
+
+    } else {
+
+      const usersSnap = await get(ref(db,'users'));
+
+      if(usersSnap.exists()) {
+
+        const uids = Object.keys(usersSnap.val());
+
+        for(const id of uids) await sendNotification(id, { title, body, type:'broadcast' });
+
+      }
+
+    }
+
+    showAlert($('notifSendStatus'),'✅ Notification sent!','success');
+
+    $('notifTitle').value=''; $('notifBody').value='';
+
+  }catch(err){showAlert($('notifSendStatus'),err.message,'danger');}
+
+  loader(false);
+
+};
+
+
+
+// ══════════════════════════════════════════
+
+// SETTINGS
+
+// ══════════════════════════════════════════
+
+async function loadSettings() {
+
+  const snap=await get(ref(db,'settings'));
+
+  if(!snap.exists()) return;
+
+  const s=snap.val();
+
+  $('settingAppName').value=s.appName||'';
+
+  $('settingLogoUrl').value=s.logoUrl||'';
+
+  $('settingMinWithdraw').value=s.minWithdraw||50;
+
+  $('settingReferralBonus').value=s.referralBonus||20;
+
+  $('settingPaymentNumber').value=s.paymentNumber||'';
+
+  // Rupantor Pay settings
+
+  $('settingRupantorApiKey').value=s.rupantorApiKey||'';
+
+  $('settingGatewayEnabled').checked=s.gatewayEnabled===true;
+
+  $('settingAppUrl').value=s.appUrl||'';
+
+}
+
+
+
+// API Key show/hide toggle
+
+$('toggleApiKeyBtn').onclick = () => {
+
+  const input = $('settingRupantorApiKey');
+
+  const icon = $('toggleApiKeyBtn').querySelector('i');
+
+  if(input.type==='password'){
+
+    input.type='text';
+
+    icon.className='bi bi-eye-slash';
+
+  } else {
+
+    input.type='password';
+
+    icon.className='bi bi-eye';
+
+  }
+
+};
+
+
+
+$('saveSettingsBtn').onclick = async () => {
+
+  loader(true);
+
+  try {
+
+    const rupantorApiKey = $('settingRupantorApiKey').value.trim();
+
+    const gatewayEnabled = $('settingGatewayEnabled').checked;
+
+    const appUrl = $('settingAppUrl').value.trim();
+
+
+
+    await set(ref(db,'settings'),{
+
+      appName:$('settingAppName').value.trim()||'Gaming Tournament',
+
+      logoUrl:$('settingLogoUrl').value.trim(),
+
+      minWithdraw:parseFloat($('settingMinWithdraw').value)||50,
+
+      referralBonus:parseFloat($('settingReferralBonus').value)||20,
+
+      paymentNumber:$('settingPaymentNumber').value.trim(),
+
+      // Rupantor Pay
+
+      rupantorApiKey,
+
+      gatewayEnabled,
+
+      appUrl,
+
+    });
+
+    showAlert($('settingsStatus'),'✅ Settings saved! Gateway: '+(gatewayEnabled?'চালু ✅':'বন্ধ ❌'),'success');
+
+  }catch(err){showAlert($('settingsStatus'),err.message,'danger');}
+
+  loader(false);
+
+};
+
+
+
+// ══════════════════════════════════════════
+
+// DELETE HELPER
+
+// ══════════════════════════════════════════
+
+window.deleteItem = async (path, id, reload) => {
+
+  if(!confirm('Delete করবেন?')) return;
+
+  await remove(ref(db,`${path}/${id}`));
+
+  reload();
+
+};
+
+</script>
+
+</body>
+
+</html>

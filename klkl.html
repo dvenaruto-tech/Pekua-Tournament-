@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Gaming Tournament</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+:root{--primary-bg:#F8F9FA;--secondary-bg:#FFFFFF;--card-bg:#FFFFFF;--text-primary:#212529;--text-secondary:#6C757D;--accent-color:#FACC15;--accent-gradient:linear-gradient(to right,#FACC15,#FBBF24);--primary-button-bg:#0D6EFD;--border-color:#DEE2E6;--bottom-nav-bg:#FFFFFF;--success-color:#198754;--danger-color:#DC3545;--warning-color:#FFC107;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Poppins',sans-serif;background-color:var(--primary-bg);color:var(--text-primary);padding-top:70px;padding-bottom:75px;min-height:100vh;}
+a{color:var(--accent-color);text-decoration:none;}
+.main-content{padding:15px;}
+.section{display:none;animation:fadeIn .3s ease-in-out;}
+.section.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.custom-card{background:var(--card-bg);border-radius:10px;padding:15px;margin-bottom:15px;box-shadow:0 1px 3px rgba(0,0,0,.1);border:1px solid var(--border-color);}
+.btn-custom{border-radius:6px;font-size:.9rem;font-weight:500;padding:8px 15px;border:none;display:inline-flex;align-items:center;justify-content:center;gap:5px;transition:.2s;}
+.btn-custom-primary{background:var(--primary-button-bg);color:#fff;}
+.btn-custom-primary:hover{background:#0B5ED7;color:#fff;}
+.btn-custom-accent{background:var(--accent-gradient);color:var(--text-primary);font-weight:600;}
+.btn-custom-secondary{background:var(--secondary-bg);color:var(--text-primary);border:1px solid var(--border-color);}
+.form-control{background:var(--secondary-bg);border:1px solid var(--border-color);color:var(--text-primary);border-radius:6px;}
+.form-control:focus{background:var(--secondary-bg);border-color:var(--accent-color);color:var(--text-primary);box-shadow:0 0 0 .2rem rgba(250,204,21,.25);}
+.form-label{color:var(--text-secondary);font-size:.9rem;}
+
+/* Header */
+.app-header{position:fixed;top:0;left:0;width:100%;height:60px;background:var(--secondary-bg);display:flex;align-items:center;justify-content:space-between;padding:0 15px;box-shadow:0 2px 5px rgba(0,0,0,.1);z-index:1000;border-bottom:1px solid var(--border-color);}
+.header-left{display:flex;align-items:center;gap:8px;}
+.header-logo{width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid var(--accent-color);}
+.header-title{font-size:.9rem;font-weight:600;}
+.header-right{display:flex;align-items:center;gap:10px;}
+.wallet-chip{background:var(--accent-gradient);color:var(--text-primary);padding:5px 12px;border-radius:20px;display:flex;align-items:center;font-size:.85rem;font-weight:700;border:none;box-shadow:0 1px 3px rgba(0,0,0,.2);cursor:pointer;}
+.wallet-chip i{margin-right:5px;}
+.notif-btn{background:none;border:none;font-size:1.3rem;color:var(--text-primary);position:relative;cursor:pointer;padding:5px;}
+.notif-dot{position:absolute;top:3px;right:3px;width:8px;height:8px;background:var(--danger-color);border-radius:50%;display:none;}
+
+/* Bottom Nav */
+.bottom-nav{position:fixed;bottom:0;left:0;width:100%;height:65px;background:var(--bottom-nav-bg);display:flex;justify-content:space-around;align-items:stretch;box-shadow:0 -2px 5px rgba(0,0,0,.1);z-index:1000;border-top:1px solid var(--border-color);}
+.nav-item{display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--text-secondary);text-decoration:none;flex-grow:1;padding:8px 0;transition:.2s;border:none;background:none;cursor:pointer;font-size:.7rem;}
+.nav-item i{font-size:1.4rem;margin-bottom:4px;}
+.nav-item.active{color:var(--primary-button-bg);background:rgba(13,110,253,.1);}
+
+/* Swiper */
+.swiper-container{width:100%;height:190px;border-radius:10px;margin-bottom:20px;--swiper-pagination-color:var(--accent-color);}
+.swiper-slide img{width:100%;height:100%;object-fit:cover;border-radius:10px;}
+
+/* Game cards */
+.game-card{text-align:center;background:var(--card-bg);border-radius:8px;overflow:hidden;border:1px solid var(--border-color);cursor:pointer;transition:.2s;}
+.game-card:hover{transform:translateY(-3px);box-shadow:0 4px 8px rgba(0,0,0,.1);}
+.game-card img{width:100%;height:120px;object-fit:cover;}
+.game-card span{display:block;padding:8px 5px;font-weight:500;font-size:.85rem;}
+
+/* Tournament cards */
+.tournament-tabs{display:flex;background:#E9ECEF;padding:5px;border-radius:8px;margin-bottom:15px;}
+.tab-item{color:var(--text-secondary);background:none;border:none;padding:7px 10px;font-size:.82rem;font-weight:600;border-radius:6px;flex-grow:1;text-align:center;cursor:pointer;transition:.2s;}
+.tab-item.active{background:var(--primary-button-bg);color:#fff;}
+.tournament-card{background:var(--card-bg);border-radius:12px;margin-bottom:15px;padding:15px;border:1px solid var(--border-color);}
+.tournament-card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:5px;}
+.t-tag{background:var(--primary-bg);color:var(--text-secondary);font-size:.7rem;font-weight:500;padding:2px 7px;border-radius:4px;display:inline-block;border:1px solid var(--border-color);margin-right:4px;}
+.t-timer{background:rgba(0,0,0,.05);color:var(--text-primary);font-size:.72rem;font-weight:600;padding:3px 8px;border-radius:4px;}
+.t-title{font-size:.95rem;font-weight:600;margin-bottom:5px;color:var(--text-primary);}
+.t-info{display:flex;justify-content:space-between;border-top:1px dashed var(--border-color);border-bottom:1px dashed var(--border-color);padding:8px 0;margin:8px 0;font-size:.78rem;}
+.info-item{text-align:center;flex:1;}
+.info-item span{display:block;color:var(--text-secondary);font-size:.68rem;margin-bottom:2px;}
+.info-item strong{color:var(--text-primary);font-weight:600;}
+.t-spots{font-size:.78rem;color:var(--text-secondary);margin-bottom:10px;}
+.progress{height:5px;background:#E9ECEF;border-radius:3px;}
+.progress-bar{background:var(--warning-color);transition:.3s;}
+.t-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}
+.t-actions .btn-sm{padding:7px;font-size:.82rem;width:100%;}
+.btn-join{background:var(--accent-gradient);color:var(--text-primary);font-weight:600;border:none;border-radius:6px;}
+.btn-details{background:var(--secondary-bg);border:1px solid var(--border-color);border-radius:6px;}
+.btn-joined{background:var(--success-color);color:#fff;border:none;border-radius:6px;opacity:.85;}
+.btn-disabled{background:#E9ECEF;color:#6C757D;border:none;border-radius:6px;cursor:not-allowed;}
+
+/* Wallet */
+.wallet-section-card{background:linear-gradient(135deg,#1a1a2e,#16213e);border-radius:14px;padding:20px;margin-bottom:15px;color:#fff;}
+.wallet-balance-row{display:flex;justify-content:space-between;margin-bottom:8px;}
+.wallet-bal-item label{font-size:.75rem;opacity:.7;display:block;margin-bottom:3px;}
+.wallet-bal-item strong{font-size:1.3rem;font-weight:700;}
+.wallet-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px;}
+.wallet-action-btn{padding:10px;border-radius:8px;font-size:.85rem;font-weight:600;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;}
+.btn-deposit{background:var(--accent-gradient);color:#000;}
+.btn-withdraw-w{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);}
+
+/* Profile */
+.profile-header-card{background:linear-gradient(135deg,#f8f9fa,#e9ecef);border-radius:12px;padding:20px;display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:15px;border:1px solid var(--border-color);}
+.profile-avatar{width:75px;height:75px;border-radius:50%;margin-bottom:10px;border:3px solid var(--accent-color);object-fit:cover;background:#eee;}
+.profile-stats{display:flex;justify-content:space-around;width:100%;border-top:1px solid var(--border-color);padding-top:12px;margin-top:5px;}
+.stat-item{text-align:center;flex:1;}
+.stat-item strong{display:block;font-size:1rem;font-weight:700;}
+.stat-item span{font-size:.72rem;color:var(--text-secondary);}
+.list-group-item{background:var(--card-bg);color:var(--text-primary);border:none;border-bottom:1px solid var(--border-color);padding:13px 15px;font-size:.9rem;}
+.list-group-item:last-child{border-bottom:none;}
+.list-group-item i:first-child{color:var(--accent-color);margin-right:12px;width:20px;text-align:center;}
+
+/* Notifications */
+.notif-item{padding:12px 15px;border-bottom:1px solid var(--border-color);display:flex;align-items:flex-start;gap:12px;}
+.notif-item.unread{background:rgba(13,110,253,.04);}
+.notif-icon{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;}
+.notif-body{flex:1;}
+.notif-body .notif-title{font-size:.88rem;font-weight:600;margin-bottom:2px;}
+.notif-body .notif-text{font-size:.8rem;color:var(--text-secondary);}
+.notif-body .notif-time{font-size:.72rem;color:var(--text-secondary);margin-top:3px;}
+
+/* Leaderboard */
+.lb-row{display:flex;align-items:center;padding:10px 15px;border-bottom:1px solid var(--border-color);}
+.lb-rank{width:32px;font-weight:700;font-size:.95rem;text-align:center;}
+.lb-rank.gold{color:#FFD700;}
+.lb-rank.silver{color:#C0C0C0;}
+.lb-rank.bronze{color:#CD7F32;}
+.lb-avatar{width:38px;height:38px;border-radius:50%;object-fit:cover;margin:0 12px 0 5px;border:2px solid var(--border-color);}
+.lb-info{flex:1;}
+.lb-info .lb-name{font-size:.88rem;font-weight:600;}
+.lb-info .lb-wins{font-size:.75rem;color:var(--text-secondary);}
+.lb-prize{font-size:.9rem;font-weight:700;color:var(--success-color);}
+
+/* Deposit modal */
+.deposit-step{display:none;}
+.deposit-step.active{display:block;}
+.payment-method-btn{border:2px solid var(--border-color);border-radius:8px;padding:10px 15px;cursor:pointer;transition:.2s;display:flex;align-items:center;gap:10px;margin-bottom:8px;background:var(--secondary-bg);}
+.payment-method-btn:hover,.payment-method-btn.selected{border-color:var(--accent-color);background:rgba(250,204,21,.08);}
+
+/* Login section */
+#login-section{margin-top:5vh;}
+#login-section .card{background:var(--card-bg);border:1px solid var(--border-color);}
+
+/* Modal */
+.modal-content{background:var(--secondary-bg);color:var(--text-primary);border:1px solid var(--border-color);}
+.modal-header{border-bottom-color:var(--border-color);}
+.modal-footer{border-top-color:var(--border-color);}
+
+/* Transaction list */
+.tx-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border-color);}
+.tx-item:last-child{border-bottom:none;}
+.tx-icon{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;}
+.tx-info{flex:1;}
+.tx-info .tx-desc{font-size:.85rem;font-weight:500;}
+.tx-info .tx-date{font-size:.75rem;color:var(--text-secondary);}
+.tx-amount{font-size:.95rem;font-weight:700;}
+.tx-amount.credit{color:var(--success-color);}
+.tx-amount.debit{color:var(--danger-color);}
+
+/* Screenshot upload */
+.upload-zone{border:2px dashed var(--border-color);border-radius:10px;padding:30px;text-align:center;cursor:pointer;transition:.2s;background:var(--primary-bg);}
+.upload-zone:hover{border-color:var(--accent-color);background:rgba(250,204,21,.05);}
+.upload-zone.has-file{border-color:var(--success-color);background:rgba(25,135,84,.05);}
+
+/* Global loader */
+#globalLoaderEl{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(255,255,255,.6);display:flex;justify-content:center;align-items:center;z-index:9999;display:none;}
+.spinner-border{color:var(--accent-color);width:3rem;height:3rem;}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════ HEADER ═══════════════════ -->
+<header class="app-header">
+  <div class="header-left">
+    <img src="https://via.placeholder.com/38/FACC15/000?text=G" alt="Logo" class="header-logo" id="appLogoEl">
+    <span class="header-title" id="headerTitleEl">Gaming Tournament</span>
+  </div>
+  <div class="header-right">
+    <button class="notif-btn" id="notifBtnEl" style="display:none">
+      <i class="bi bi-bell-fill"></i>
+      <span class="notif-dot" id="notifDotEl"></span>
+    </button>
+    <button class="wallet-chip" id="headerWalletChipEl" style="display:none" onclick="showSection('wallet-section')">
+      <i class="bi bi-wallet-fill"></i>৳<span id="headerChipBalanceEl">0</span>
+    </button>
+  </div>
+</header>
+
+<main class="main-content">
+  <div id="globalLoaderEl"><div class="spinner-border" role="status"></div></div>
+
+  <!-- ═══ LOGIN ═══ -->
+  <section id="login-section" class="section active">
+    <div class="container" style="max-width:430px">
+      <div class="card custom-card shadow-sm">
+        <div class="card-body p-4">
+          <div id="loginView">
+            <h2 class="text-center mb-4" style="font-weight:700">Login</h2>
+            <div class="mb-3"><label class="form-label">Email</label><input type="email" class="form-control" id="loginEmail" placeholder="name@example.com"></div>
+            <div class="mb-3"><label class="form-label">Password</label><input type="password" class="form-control" id="loginPassword" placeholder="Password"></div>
+            <div id="loginStatus" class="alert mt-3" style="display:none"></div>
+            <div class="d-grid gap-2">
+              <button class="btn-custom btn-custom-primary w-100" id="loginBtn"><i class="bi bi-box-arrow-in-right"></i> Login</button>
+              <button class="btn btn-link text-center" id="toSignupBtn">নতুন অ্যাকাউন্ট? Sign Up</button>
+              <button class="btn btn-link text-center small" id="forgotBtn" style="color:var(--text-secondary)">Forgot Password?</button>
+            </div>
+          </div>
+          <div id="signupView" style="display:none">
+            <h2 class="text-center mb-4" style="font-weight:700">Sign Up</h2>
+            <div class="mb-3"><label class="form-label">Full Name</label><input type="text" class="form-control" id="signupName" placeholder="Your Name"></div>
+            <div class="mb-3"><label class="form-label">Email</label><input type="email" class="form-control" id="signupEmail"></div>
+            <div class="mb-3"><label class="form-label">Password</label><input type="password" class="form-control" id="signupPassword" placeholder="Min 6 characters"></div>
+            <div class="mb-3"><label class="form-label">Referral Code (optional)</label><input type="text" class="form-control" id="signupReferral" placeholder="Enter referral code"></div>
+            <div id="signupStatus" class="alert mt-3" style="display:none"></div>
+            <div class="d-grid gap-2">
+              <button class="btn-custom btn-custom-primary w-100" id="signupBtn"><i class="bi bi-person-plus"></i> Sign Up</button>
+              <button class="btn btn-link text-center" id="toLoginBtn">Already have account? Login</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ HOME ═══ -->
+  <section id="home-section" class="section">
+    <!-- Promotion Slider -->
+    <div class="swiper swiper-container" id="promotionSlider">
+      <div class="swiper-wrapper" id="promoSliderWrapper">
+        <div class="swiper-slide"><div style="height:190px;background:#e9ecef;border-radius:10px;display:flex;align-items:center;justify-content:center"><span class="text-muted">Loading...</span></div></div>
+      </div>
+      <div class="swiper-pagination"></div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="row g-2 mb-3" id="quickStatsRow" style="display:none!important"></div>
+
+    <!-- Games -->
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <h6 class="mb-0 fw-bold">🎮 Games</h6>
+    </div>
+    <div class="row g-2 mb-3" id="gamesGridEl">
+      <div class="col-4"><div class="game-card"><div style="height:120px;background:#e9ecef"></div><span class="placeholder-glow"><span class="placeholder col-8"></span></span></div></div>
+      <div class="col-4"><div class="game-card"><div style="height:120px;background:#e9ecef"></div><span class="placeholder-glow"><span class="placeholder col-8"></span></span></div></div>
+    </div>
+
+    <!-- Featured Tournaments -->
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <h6 class="mb-0 fw-bold">🏆 Featured Tournaments</h6>
+      <button class="btn btn-link btn-sm p-0" onclick="showSection('tournaments-section')">See All</button>
+    </div>
+    <div id="featuredTournamentsEl"></div>
+  </section>
+
+  <!-- ═══ TOURNAMENTS ═══ -->
+  <section id="tournaments-section" class="section">
+    <h6 class="fw-bold mb-3">🏆 Tournaments</h6>
+    <div class="tournament-tabs">
+      <button class="tab-item active" data-tab="upcoming"><i class="bi bi-clock"></i> Upcoming</button>
+      <button class="tab-item" data-tab="active"><i class="bi bi-play-circle"></i> Live</button>
+      <button class="tab-item" data-tab="finished"><i class="bi bi-flag"></i> Finished</button>
+    </div>
+    <div id="tournamentListEl"><div class="text-center text-muted py-4"><div class="spinner-border spinner-border-sm"></div> Loading...</div></div>
+  </section>
+
+  <!-- ═══ LEADERBOARD ═══ -->
+  <section id="leaderboard-section" class="section">
+    <h6 class="fw-bold mb-3">🥇 Leaderboard</h6>
+    <div class="custom-card p-0 overflow-hidden">
+      <div id="leaderboardListEl"><div class="text-center text-muted py-4"><div class="spinner-border spinner-border-sm"></div></div></div>
+    </div>
+  </section>
+
+  <!-- ═══ WALLET ═══ -->
+  <section id="wallet-section" class="section">
+    <h6 class="fw-bold mb-3">💰 Wallet</h6>
+    <!-- Balance Card -->
+    <div class="wallet-section-card">
+      <div style="font-size:.8rem;opacity:.6;margin-bottom:5px">Total Balance</div>
+      <div style="font-size:2rem;font-weight:700">৳<span id="totalBalanceEl">0</span></div>
+      <div class="wallet-balance-row mt-3">
+        <div class="wallet-bal-item"><label>Deposit Balance</label><strong>৳<span id="depositBalEl">0</span></strong></div>
+        <div class="wallet-bal-item" style="text-align:right"><label>Winning Cash</label><strong>৳<span id="winningCashEl">0</span></strong></div>
+      </div>
+      <div class="wallet-actions">
+        <button class="wallet-action-btn btn-deposit" id="depositBtn"><i class="bi bi-plus-circle-fill"></i> Deposit</button>
+        <button class="wallet-action-btn btn-withdraw-w" id="withdrawBtn"><i class="bi bi-cash-coin"></i> Withdraw</button>
+      </div>
+    </div>
+
+    <!-- Recent Transactions -->
+    <div class="custom-card">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="mb-0 fw-bold">Recent Transactions</h6>
+        <button class="btn btn-link btn-sm p-0" id="allTxBtn">See All</button>
+      </div>
+      <div id="recentTxListEl"><div class="text-center text-muted py-3 small">No transactions yet.</div></div>
+    </div>
+  </section>
+
+  <!-- ═══ NOTIFICATIONS ═══ -->
+  <section id="notifications-section" class="section">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h6 class="fw-bold mb-0">🔔 Notifications</h6>
+      <button class="btn btn-link btn-sm p-0" id="markAllReadBtn">Mark all read</button>
+    </div>
+    <div class="custom-card p-0 overflow-hidden">
+      <div id="notifListEl"><div class="text-center text-muted py-4 small">No notifications.</div></div>
+    </div>
+  </section>
+
+  <!-- ═══ PROFILE ═══ -->
+  <section id="profile-section" class="section">
+    <div class="profile-header-card">
+      <img src="https://via.placeholder.com/75/FACC15/000?text=U" alt="Avatar" class="profile-avatar" id="profileAvatarEl">
+      <div style="font-size:1.05rem;font-weight:700;margin-bottom:2px" id="profileNameEl">Loading...</div>
+      <div style="font-size:.82rem;color:var(--text-secondary)" id="profileEmailEl">-</div>
+      <div style="margin:8px 0">
+        <span style="background:#e9ecef;padding:3px 10px;border-radius:20px;font-size:.78rem;font-family:monospace" id="profileReferralEl">-</span>
+        <button class="btn btn-link btn-sm p-0 ms-2" id="copyReferralBtn" title="Copy"><i class="bi bi-copy"></i></button>
+      </div>
+      <div class="profile-stats w-100">
+        <div class="stat-item"><strong id="pTournamentsEl">0</strong><span>Tournaments</span></div>
+        <div class="stat-item"><strong id="pWinsEl">0</strong><span>Wins</span></div>
+        <div class="stat-item"><strong id="pEarningsEl">৳0</strong><span>Earned</span></div>
+      </div>
+    </div>
+
+    <!-- Match History -->
+    <div class="custom-card">
+      <h6 class="fw-bold mb-3">📋 Match History</h6>
+      <div id="matchHistoryEl"><div class="text-center text-muted small py-2">No match history.</div></div>
+    </div>
+
+    <!-- Profile Links -->
+    <div class="custom-card p-0 overflow-hidden">
+      <ul class="list-group list-group-flush">
+        <li class="list-group-item d-flex justify-content-between align-items-center" style="cursor:pointer" id="editProfileLi">
+          <span><i class="bi bi-person-circle"></i> Edit Profile</span><i class="bi bi-chevron-right text-muted"></i>
+        </li>
+        <li class="list-group-item d-flex justify-content-between align-items-center" style="cursor:pointer" id="shareReferralLi">
+          <span><i class="bi bi-share"></i> Share Referral</span><i class="bi bi-chevron-right text-muted"></i>
+        </li>
+        <li class="list-group-item d-flex justify-content-between align-items-center" style="cursor:pointer" id="changePasswordLi">
+          <span><i class="bi bi-key"></i> Change Password</span><i class="bi bi-chevron-right text-muted"></i>
+        </li>
+        <li class="list-group-item d-flex justify-content-between align-items-center text-danger" style="cursor:pointer" id="logoutLi">
+          <span><i class="bi bi-box-arrow-right text-danger"></i> Logout</span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ═══ ALL TRANSACTIONS ═══ -->
+  <section id="all-transactions-section" class="section">
+    <div class="d-flex align-items-center gap-2 mb-3">
+      <button class="btn btn-sm btn-link p-0" onclick="showSection('wallet-section')"><i class="bi bi-arrow-left fs-5"></i></button>
+      <h6 class="fw-bold mb-0">All Transactions</h6>
+    </div>
+    <div class="custom-card">
+      <div id="allTxListEl"><div class="text-center text-muted py-3 small">Loading...</div></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ═══════════════════ BOTTOM NAV ═══════════════════ -->
+<nav class="bottom-nav" id="bottomNavEl" style="display:none">
+  <button class="nav-item active" data-section="home-section"><i class="bi bi-house-fill"></i><span>Home</span></button>
+  <button class="nav-item" data-section="tournaments-section"><i class="bi bi-trophy-fill"></i><span>Tournaments</span></button>
+  <button class="nav-item" data-section="leaderboard-section"><i class="bi bi-bar-chart-fill"></i><span>Leaderboard</span></button>
+  <button class="nav-item" data-section="wallet-section"><i class="bi bi-wallet-fill"></i><span>Wallet</span></button>
+  <button class="nav-item" data-section="profile-section"><i class="bi bi-person-fill"></i><span>Profile</span></button>
+</nav>
+
+<!-- ═══════════════════ MODALS ═══════════════════ -->
+
+<!-- Deposit Modal -->
+<div class="modal fade" id="depositModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">💳 Deposit Money</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="deposit-step active" id="depositStep1">
+          <label class="form-label fw-bold">Amount (৳)</label>
+          <input type="number" class="form-control mb-3" id="depositAmountInput" placeholder="Minimum ৳10" min="10">
+          <div class="d-flex gap-2 flex-wrap mb-3">
+            <button class="btn btn-sm btn-outline-secondary quick-amt" data-amt="50">৳50</button>
+            <button class="btn btn-sm btn-outline-secondary quick-amt" data-amt="100">৳100</button>
+            <button class="btn btn-sm btn-outline-secondary quick-amt" data-amt="200">৳200</button>
+            <button class="btn btn-sm btn-outline-secondary quick-amt" data-amt="500">৳500</button>
+          </div>
+          <div id="depositStatus" class="alert" style="display:none"></div>
+        </div>
+        <div class="deposit-step" id="depositStep2">
+          <div class="text-center py-3">
+            <div class="spinner-border mb-3"></div>
+            <p>Payment gateway-এ redirect হচ্ছে...</p>
+            <small class="text-muted">নতুন ট্যাবে payment করুন, তারপর ফিরে আসুন।</small>
+          </div>
+        </div>
+        <div class="deposit-step" id="depositStep3">
+          <label class="form-label fw-bold">Transaction ID</label>
+          <input type="text" class="form-control mb-2" id="depositTxInput" placeholder="Rupantor Pay Transaction ID">
+          <small class="text-muted d-block mb-3">Payment সম্পন্ন হলে Transaction ID দিয়ে verify করুন।</small>
+          <div id="verifyStatus" class="alert" style="display:none"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <div id="depositModalFooter">
+          <button class="btn btn-secondary btn-sm me-2" data-bs-dismiss="modal">Cancel</button>
+          <button class="btn-custom btn-custom-primary" id="depositProceedBtn">Proceed to Pay</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Withdraw Modal -->
+<div class="modal fade" id="withdrawModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">💸 Withdraw Request</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="alert alert-info small mb-3">শুধুমাত্র <strong>Winning Cash</strong> withdraw করা যাবে। Minimum: <strong id="minWithdrawEl">৳50</strong></div>
+        <div class="mb-3"><label class="form-label">Amount (৳)</label><input type="number" class="form-control" id="withdrawAmountInput" placeholder="Amount"></div>
+        <div class="mb-3"><label class="form-label">Payment Method</label>
+          <select class="form-control" id="withdrawMethodInput">
+            <option value="bkash">bKash</option>
+            <option value="nagad">Nagad</option>
+            <option value="rocket">Rocket</option>
+          </select>
+        </div>
+        <div class="mb-3"><label class="form-label">Account Number</label><input type="text" class="form-control" id="withdrawAccountInput" placeholder="01XXXXXXXXX"></div>
+        <div id="withdrawStatus" class="alert" style="display:none"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn-custom btn-custom-primary" id="withdrawSubmitBtn">Submit Request</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Match ID/Pass Modal -->
+<div class="modal fade" id="idPassModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">🎮 Room ID & Password</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="idPassModalBody">
+        <div class="text-center text-muted py-3">Loading...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Profile Modal -->
+<div class="modal fade" id="editProfileModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">✏️ Edit Profile</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3"><label class="form-label">Display Name</label><input type="text" class="form-control" id="editNameInput"></div>
+        <div class="mb-3"><label class="form-label">Free Fire UID</label><input type="text" class="form-control" id="editFFUidInput" placeholder="Your FF UID"></div>
+        <div class="mb-3"><label class="form-label">Phone Number</label><input type="tel" class="form-control" id="editPhoneInput" placeholder="01XXXXXXXXX"></div>
+        <div id="editProfileStatus" class="alert" style="display:none"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn-custom btn-custom-primary" id="saveProfileBtn">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Screenshot Upload Modal -->
+<div class="modal fade" id="screenshotModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">📸 Submit Result</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p class="text-muted small mb-3">আপনার match result screenshot submit করুন।</p>
+        <div class="upload-zone mb-3" id="uploadZone">
+          <i class="bi bi-cloud-upload fs-2 text-muted d-block mb-2"></i>
+          <span class="text-muted">Click to select screenshot</span>
+          <input type="file" id="screenshotFileInput" accept="image/*" style="display:none">
+        </div>
+        <div id="screenshotPreview" style="display:none"><img id="screenshotPreviewImg" style="width:100%;border-radius:8px;border:1px solid var(--border-color)"></div>
+        <div class="mb-3 mt-2"><label class="form-label">Kill Count</label><input type="number" class="form-control" id="killCountInput" placeholder="Number of kills" min="0"></div>
+        <div id="screenshotStatus" class="alert" style="display:none"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn-custom btn-custom-primary" id="submitScreenshotBtn">Submit</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Change Password Modal -->
+<div class="modal fade" id="changePasswordModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">🔑 Change Password</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3"><label class="form-label">New Password</label><input type="password" class="form-control" id="newPasswordInput" placeholder="Min 6 characters"></div>
+        <div id="changePassStatus" class="alert" style="display:none"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn-custom btn-custom-primary" id="changePassBtn">Update</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Tournament Details Modal -->
+<div class="modal fade" id="tournamentDetailsModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="tDetailsTitle">Tournament Details</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="tDetailsBody">Loading...</div>
+    </div>
+  </div>
+</div>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
+<!-- Firebase -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail, updatePassword } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getDatabase, ref, get, set, push, update, onValue, query, orderByChild, limitToLast, equalTo } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+// ══════════════════════════════════════════
+// 🔧 YOUR FIREBASE CONFIG — এখানে আপনার config দিন
+// ══════════════════════════════════════════
+const firebaseConfig = {
+apiKey: "AIzaSyCVGPWPVTtoh9GmiuzRAzixY-0G4OzTsSU",
+authDomain: "pekua-tournament.firebaseapp.com",
+databaseURL: "https://pekua-tournament-default-rtdb.firebaseio.com",
+projectId: "pekua-tournament",
+storageBucket: "pekua-tournament.firebasestorage.app",
+messagingSenderId: "284514319284",
+appId: "1:284514319284:web:a933e1185b10547ca550e1",
+measurementId: "G-W6ZCGQC5QJ"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
+
+// ══════════════════════════════════════════
+// RUPANTOR PAY — সরাসরি HTML থেকে API call
+// ══════════════════════════════════════════
+const RUPANTOR_BASE_URL = "https://payment.rupantorpay.com/api/payment";
+
+async function rupantorCreatePayment(amount, depositId, uid) {
+  const apiKey = appSettings.rupantorApiKey || '';
+  const appUrl = appSettings.appUrl || window.location.origin;
+  const res = await fetch(`${RUPANTOR_BASE_URL}/checkout`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-API-KEY': apiKey },
+    body: JSON.stringify({
+      fullname: userData?.displayName || 'User',
+      email: userData?.email || '',
+      amount: String(amount),
+      success_url: `${appUrl}/?deposit=success&depositId=${depositId}&uid=${uid}`,
+      cancel_url: `${appUrl}/?deposit=cancel`,
+      metadata: { userId: uid, depositId }
+    })
+  });
+  return await res.json();
+}
+
+async function rupantorVerifyPayment(transaction_id) {
+  const apiKey = appSettings.rupantorApiKey || '';
+  const res = await fetch(`${RUPANTOR_BASE_URL}/verify-payment`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-API-KEY': apiKey },
+    body: JSON.stringify({ transaction_id })
+  });
+  return await res.json();
+}
+
+// ══════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════
+let currentUser = null;
+let userData = null;
+let appSettings = {};
+let allTournaments = [];
+let currentTournamentTab = 'upcoming';
+let currentDepositId = null;
+let screenshotBase64 = null;
+let currentScreenshotTournamentId = null;
+
+// ══════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════
+const $ = (id) => document.getElementById(id);
+const showLoader = () => { $('globalLoaderEl').style.display = 'flex'; };
+const hideLoader = () => { $('globalLoaderEl').style.display = 'none'; };
+const showAlert = (el, msg, type='danger') => { el.className=`alert alert-${type}`; el.textContent=msg; el.style.display='block'; };
+const hideAlert = (el) => el.style.display='none';
+const formatTime = (ts) => { if(!ts) return '-'; const d=new Date(ts); return `${d.getDate()}/${d.getMonth()+1} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`; };
+const formatCurrency = (n) => '৳'+parseFloat(n||0).toFixed(0);
+
+function generateCode(n=8){return Math.random().toString(36).substring(2,2+n).toUpperCase();}
+
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById(id)?.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => {
+    n.classList.toggle('active', n.dataset.section === id);
+  });
+  // Load section data
+  if(id==='tournaments-section') renderTournaments();
+  if(id==='leaderboard-section') loadLeaderboard();
+  if(id==='notifications-section') loadNotifications();
+  if(id==='profile-section') loadProfileData();
+  if(id==='all-transactions-section') loadAllTransactions();
+}
+window.showSection = showSection;
+
+// ══════════════════════════════════════════
+// AUTH STATE
+// ══════════════════════════════════════════
+onAuthStateChanged(auth, async (user) => {
+  if(user) {
+    currentUser = user;
+    // Ban check
+    const snap = await get(ref(db, `users/${user.uid}`));
+    userData = snap.val();
+    if(userData?.isBanned) {
+      await signOut(auth);
+      showSection('login-section');
+      showAlert($('loginStatus'), '⛔ Your account has been banned.', 'danger');
+      return;
+    }
+    $('bottomNavEl').style.display='flex';
+    $('headerWalletChipEl').style.display='flex';
+    $('notifBtnEl').style.display='block';
+    showSection('home-section');
+    loadSettings();
+    loadHome();
+    updateWalletChip();
+    listenUserData();
+    listenNotifications();
+  } else {
+    currentUser = null;
+    userData = null;
+    $('bottomNavEl').style.display='none';
+    $('headerWalletChipEl').style.display='none';
+    $('notifBtnEl').style.display='none';
+    showSection('login-section');
+  }
+});
+
+// ══════════════════════════════════════════
+// LISTEN USER DATA (realtime balance update)
+// ══════════════════════════════════════════
+function listenUserData() {
+  onValue(ref(db, `users/${currentUser.uid}`), (snap) => {
+    userData = snap.val();
+    if(!userData) return;
+    const total = (userData.balance||0)+(userData.winningCash||0);
+    $('headerChipBalanceEl').textContent = parseFloat(total).toFixed(0);
+    $('totalBalanceEl').textContent = parseFloat(total).toFixed(0);
+    $('depositBalEl').textContent = parseFloat(userData.balance||0).toFixed(0);
+    $('winningCashEl').textContent = parseFloat(userData.winningCash||0).toFixed(0);
+  });
+}
+
+// ══════════════════════════════════════════
+// LISTEN NOTIFICATIONS
+// ══════════════════════════════════════════
+function listenNotifications() {
+  onValue(ref(db, `notifications/${currentUser.uid}`), (snap) => {
+    const notifs = snap.val();
+    if(!notifs) { $('notifDotEl').style.display='none'; return; }
+    const unread = Object.values(notifs).filter(n=>!n.read).length;
+    $('notifDotEl').style.display = unread > 0 ? 'block' : 'none';
+  });
+}
+
+// ══════════════════════════════════════════
+// LOAD SETTINGS
+// ══════════════════════════════════════════
+async function loadSettings() {
+  const snap = await get(ref(db,'settings'));
+  if(snap.exists()) {
+    appSettings = snap.val();
+    $('minWithdrawEl').textContent = '৳'+(appSettings.minWithdraw||50);
+    if(appSettings.logoUrl) $('appLogoEl').src = appSettings.logoUrl;
+    if(appSettings.appName) $('headerTitleEl').textContent = appSettings.appName;
+
+    // ── Rupantor Pay Gateway toggle ──
+    const gatewayEnabled = appSettings.gatewayEnabled === true;
+    const apiKeySet = !!(appSettings.rupantorApiKey && appSettings.rupantorApiKey.length > 5);
+    const depositBtn = $('depositBtn');
+    if(depositBtn) {
+      if(gatewayEnabled && apiKeySet) {
+        depositBtn.disabled = false;
+        depositBtn.title = '';
+        depositBtn.innerHTML = '<i class="bi bi-plus-circle-fill"></i> Deposit';
+      } else {
+        depositBtn.disabled = true;
+        depositBtn.title = 'Payment gateway এখন বন্ধ আছে';
+        depositBtn.innerHTML = '<i class="bi bi-plus-circle-fill"></i> Deposit (বন্ধ)';
+      }
+    }
+  }
+}
+
+function updateWalletChip() {
+  if(!userData) return;
+  const total = (userData.balance||0)+(userData.winningCash||0);
+  $('headerChipBalanceEl').textContent = parseFloat(total).toFixed(0);
+}
+
+// ══════════════════════════════════════════
+// HOME
+// ══════════════════════════════════════════
+async function loadHome() {
+  loadPromotions();
+  loadGames();
+  loadFeaturedTournaments();
+}
+
+async function loadPromotions() {
+  const snap = await get(ref(db,'promotions'));
+  const wrapper = $('promoSliderWrapper');
+  if(!snap.exists()) { wrapper.innerHTML='<div class="swiper-slide"><div style="height:190px;background:#e9ecef;border-radius:10px;display:flex;align-items:center;justify-content:center"><span class="text-muted">No promotions</span></div></div>'; return; }
+  const promos = Object.values(snap.val());
+  wrapper.innerHTML = promos.map(p=>`<div class="swiper-slide"><a href="${p.link||'#'}" target="_blank"><img src="${p.imageUrl}" alt="promo" loading="lazy"></a></div>`).join('');
+  new Swiper('#promotionSlider', { loop: promos.length>1, pagination:{el:'.swiper-pagination',clickable:true}, autoplay:{delay:3000,disableOnInteraction:false} });
+}
+
+async function loadGames() {
+  const snap = await get(ref(db,'games'));
+  const grid = $('gamesGridEl');
+  if(!snap.exists()) { grid.innerHTML='<p class="text-muted small">No games.</p>'; return; }
+  const games = Object.values(snap.val());
+  grid.innerHTML = games.map(g=>`<div class="col-4"><div class="game-card" onclick="filterByGame('${g.name}')"><img src="${g.imageUrl}" alt="${g.name}" loading="lazy"><span>${g.name}</span></div></div>`).join('');
+}
+window.filterByGame = (name) => { showSection('tournaments-section'); };
+
+async function loadFeaturedTournaments() {
+  const snap = await get(query(ref(db,'tournaments'), orderByChild('status'), equalTo('upcoming')));
+  const el = $('featuredTournamentsEl');
+  if(!snap.exists()) { el.innerHTML='<p class="text-muted small text-center py-3">No upcoming tournaments.</p>'; return; }
+  const tours = Object.values(snap.val()).slice(0,3);
+  allTournaments = Object.values(snap.val());
+  el.innerHTML = tours.map(t=>buildTournamentCard(t)).join('');
+  initTimers();
+}
+
+// ══════════════════════════════════════════
+// TOURNAMENTS
+// ══════════════════════════════════════════
+async function loadAllTournaments() {
+  const snap = await get(ref(db,'tournaments'));
+  allTournaments = snap.exists() ? Object.values(snap.val()) : [];
+}
+
+async function renderTournaments() {
+  await loadAllTournaments();
+  filterTournamentsByTab(currentTournamentTab);
+}
+
+function filterTournamentsByTab(tab) {
+  currentTournamentTab = tab;
+  document.querySelectorAll('.tab-item').forEach(t => t.classList.toggle('active', t.dataset.tab===tab));
+  const filtered = allTournaments.filter(t => t.status === tab);
+  const el = $('tournamentListEl');
+  if(!filtered.length) { el.innerHTML=`<div class="text-center text-muted py-5"><i class="bi bi-inbox fs-1 d-block mb-2"></i>No ${tab} tournaments.</div>`; return; }
+  el.innerHTML = filtered.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).map(t=>buildTournamentCard(t)).join('');
+  initTimers();
+}
+
+function buildTournamentCard(t) {
+  const joined = userData && t.registeredPlayers?.[currentUser?.uid];
+  const spots = t.maxPlayers || 100;
+  const filled = Object.keys(t.registeredPlayers||{}).length;
+  const pct = Math.min(100, (filled/spots)*100);
+  const full = filled >= spots;
+  const entryFee = t.entryFee > 0 ? `৳${t.entryFee}` : 'Free';
+  const statusColors = {upcoming:'primary',active:'success',finished:'secondary'};
+  const badge = `<span class="badge text-bg-${statusColors[t.status]||'secondary'}">${t.status}</span>`;
+
+  let actionBtn = '';
+  if(t.status==='upcoming'||t.status==='active') {
+    if(joined) actionBtn=`<button class="btn btn-sm btn-joined" disabled><i class="bi bi-check-circle"></i> Joined</button>`;
+    else if(full) actionBtn=`<button class="btn btn-sm btn-disabled" disabled>Full</button>`;
+    else actionBtn=`<button class="btn btn-sm btn-join" onclick="joinTournament('${t.id||t.tournamentId}','${t.entryFee||0}')"><i class="bi bi-play-fill"></i> Join ${entryFee}</button>`;
+  } else if(t.status==='finished') {
+    if(t.winnersAnnounced) actionBtn=`<button class="btn btn-sm btn-join" onclick="showWinners('${t.id||t.tournamentId}')"><i class="bi bi-trophy"></i> Winners</button>`;
+    else actionBtn=`<button class="btn btn-sm btn-disabled" disabled>Result Pending</button>`;
+  }
+
+  let idPassBtn = '';
+  if(joined && (t.status==='active'||t.status==='upcoming') && (t.roomId||t.roomPassword)) {
+    idPassBtn=`<button class="btn btn-sm btn-details" onclick="showIdPass('${t.id||t.tournamentId}')"><i class="bi bi-key"></i> ID/Pass</button>`;
+  } else if(joined && t.status==='active') {
+    idPassBtn=`<button class="btn btn-sm btn-details" onclick="openScreenshot('${t.id||t.tournamentId}')"><i class="bi bi-camera"></i> Submit</button>`;
+  } else {
+    idPassBtn=`<button class="btn btn-sm btn-details" onclick="showTournamentDetails('${t.id||t.tournamentId}')"><i class="bi bi-info-circle"></i> Details</button>`;
+  }
+
+  return `
+  <div class="tournament-card">
+    <div class="tournament-card-header">
+      <div><span class="t-tag">${t.gameName||'Game'}</span><span class="t-tag">${t.type||'Solo'}</span>${badge}</div>
+      ${t.startTime?`<span class="t-timer" data-starttime="${t.startTime}" data-tid="${t.id||t.tournamentId}"><i class="bi bi-clock"></i> --:--:--</span>`:''}
+    </div>
+    <div class="t-title"><i class="bi bi-trophy-fill text-warning"></i>${t.name||'Tournament'}</div>
+    <div class="t-info">
+      <div class="info-item"><span>Prize Pool</span><strong class="text-warning">৳${t.prizePool||0}</strong></div>
+      <div class="info-item"><span>Entry Fee</span><strong>${entryFee}</strong></div>
+      <div class="info-item"><span>Players</span><strong>${filled}/${spots}</strong></div>
+      <div class="info-item"><span>Per Kill</span><strong>৳${t.killPrize||0}</strong></div>
+    </div>
+    <div class="t-spots"><span>${spots-filled} spots left</span> (${filled} joined)</div>
+    <div class="progress mb-3"><div class="progress-bar" style="width:${pct}%"></div></div>
+    <div class="t-actions">${idPassBtn}${actionBtn}</div>
+  </div>`;
+}
+
+function initTimers() {
+  document.querySelectorAll('[data-starttime]').forEach(el => {
+    const startTime = parseInt(el.dataset.starttime);
+    function tick() {
+      const diff = startTime - Date.now();
+      if(diff<=0) { el.textContent='Started'; return; }
+      const h=Math.floor(diff/3600000), m=Math.floor((diff%3600000)/60000), s=Math.floor((diff%60000)/1000);
+      el.innerHTML=`<i class="bi bi-clock"></i> ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+      setTimeout(tick,1000);
+    }
+    tick();
+  });
+}
+
+window.joinTournament = async (tId, fee) => {
+  if(!currentUser) return;
+  const feeNum = parseFloat(fee)||0;
+  if(feeNum>0) {
+    const total = (userData?.balance||0)+(userData?.winningCash||0);
+    if(total < feeNum) { showToast('Insufficient balance! Please deposit first.','danger'); return; }
+    const ok = confirm(`Entry fee: ৳${feeNum}. Continue?`); if(!ok) return;
+  }
+  showLoader();
+  try {
+    const tSnap = await get(ref(db,`tournaments/${tId}`));
+    const t = tSnap.val();
+    if(!t) throw new Error('Tournament not found');
+    const filled = Object.keys(t.registeredPlayers||{}).length;
+    if(filled>=(t.maxPlayers||100)) throw new Error('Tournament is full');
+
+    // Deduct fee from balance (use winningCash first, then balance)
+    if(feeNum > 0) {
+      let wc = userData?.winningCash||0, bal = userData?.balance||0;
+      if(wc>=feeNum) wc-=feeNum;
+      else { bal-=(feeNum-wc); wc=0; }
+      await update(ref(db,`users/${currentUser.uid}`),{balance:bal,winningCash:wc});
+      // Transaction
+      await push(ref(db,`transactions/${currentUser.uid}`),{
+        type:'entry_fee', amount:-feeNum, description:`Entry fee: ${t.name}`, tournamentId:tId, status:'completed', timestamp:Date.now()
+      });
+    }
+
+    await set(ref(db,`tournaments/${tId}/registeredPlayers/${currentUser.uid}`),{ joinedAt:Date.now(), displayName:userData?.displayName, uid:currentUser.uid });
+    showToast('✅ Successfully joined!','success');
+    renderTournaments();
+  } catch(err) { showToast(err.message,'danger'); }
+  hideLoader();
+};
+
+window.showIdPass = async (tId) => {
+  const snap = await get(ref(db,`tournaments/${tId}`));
+  const t = snap.val();
+  if(!t) return;
+  const body = $('idPassModalBody');
+  if(!t.roomId && !t.roomPassword) {
+    body.innerHTML='<div class="text-center text-muted py-3"><i class="bi bi-clock fs-2 d-block mb-2"></i>Room ID/Password has not been released yet. Please wait.</div>';
+  } else {
+    body.innerHTML=`
+      <div class="mb-3"><label class="form-label fw-bold">Room ID</label>
+      <div class="input-group"><input class="form-control" value="${t.roomId||'-'}" readonly id="roomIdVal"><button class="btn btn-outline-secondary" onclick="copyText('roomIdVal')"><i class="bi bi-copy"></i></button></div></div>
+      <div><label class="form-label fw-bold">Password</label>
+      <div class="input-group"><input class="form-control" value="${t.roomPassword||'-'}" readonly id="roomPassVal"><button class="btn btn-outline-secondary" onclick="copyText('roomPassVal')"><i class="bi bi-copy"></i></button></div></div>`;
+  }
+  new bootstrap.Modal($('idPassModal')).show();
+};
+
+window.showTournamentDetails = async (tId) => {
+  const snap = await get(ref(db,`tournaments/${tId}`));
+  const t = snap.val();
+  if(!t) return;
+  $('tDetailsTitle').textContent = t.name||'Tournament';
+  $('tDetailsBody').innerHTML=`
+    <div class="row g-2 mb-3">
+      <div class="col-6"><div class="custom-card text-center"><div class="text-muted small">Prize Pool</div><strong class="text-warning fs-5">৳${t.prizePool||0}</strong></div></div>
+      <div class="col-6"><div class="custom-card text-center"><div class="text-muted small">Entry Fee</div><strong class="fs-5">${t.entryFee>0?'৳'+t.entryFee:'Free'}</strong></div></div>
+      <div class="col-6"><div class="custom-card text-center"><div class="text-muted small">Per Kill</div><strong class="fs-5">৳${t.killPrize||0}</strong></div></div>
+      <div class="col-6"><div class="custom-card text-center"><div class="text-muted small">Players</div><strong class="fs-5">${Object.keys(t.registeredPlayers||{}).length}/${t.maxPlayers||100}</strong></div></div>
+    </div>
+    ${t.rules?`<div class="custom-card"><h6 class="fw-bold mb-2">Rules</h6><pre style="white-space:pre-wrap;font-size:.85rem;color:var(--text-secondary)">${t.rules}</pre></div>`:''}
+    ${t.prizeDistribution?`<div class="custom-card"><h6 class="fw-bold mb-2">Prize Distribution</h6><pre style="white-space:pre-wrap;font-size:.85rem;color:var(--text-secondary)">${t.prizeDistribution}</pre></div>`:''}`;
+  new bootstrap.Modal($('tournamentDetailsModal')).show();
+};
+
+window.showWinners = async (tId) => {
+  const snap = await get(ref(db,`tournaments/${tId}`));
+  const t = snap.val();
+  if(!t||!t.winnersData) return;
+  $('tDetailsTitle').textContent = `🏆 ${t.name} - Winners`;
+  const winnerRows = t.winnersData.map(w=>`
+    <div class="lb-row">
+      <div class="lb-rank ${w.rank===1?'gold':w.rank===2?'silver':w.rank===3?'bronze':''}">#${w.rank}</div>
+      <div class="lb-avatar" style="background:#e9ecef;border-radius:50%;width:38px;height:38px;display:flex;align-items:center;justify-content:center"><i class="bi bi-person"></i></div>
+      <div class="lb-info"><div class="lb-name">${w.displayName||w.uid}</div></div>
+      <div class="lb-prize">৳${w.prize}</div>
+    </div>`).join('');
+  $('tDetailsBody').innerHTML=`<div class="custom-card p-0 overflow-hidden">${winnerRows}</div>`;
+  new bootstrap.Modal($('tournamentDetailsModal')).show();
+};
+
+// ══════════════════════════════════════════
+// LEADERBOARD
+// ══════════════════════════════════════════
+async function loadLeaderboard() {
+  const el = $('leaderboardListEl');
+  el.innerHTML='<div class="text-center py-4"><div class="spinner-border spinner-border-sm"></div></div>';
+  const snap = await get(ref(db,'users'));
+  if(!snap.exists()) { el.innerHTML='<div class="text-center text-muted py-4">No data.</div>'; return; }
+  const users = Object.values(snap.val())
+    .filter(u=>!u.isBanned)
+    .sort((a,b)=>(b.winningCash||0)-(a.winningCash||0))
+    .slice(0,50);
+  if(!users.length) { el.innerHTML='<div class="text-center text-muted py-4">No data.</div>'; return; }
+  el.innerHTML = users.map((u,i)=>`
+    <div class="lb-row ${u.uid===currentUser?.uid?'bg-warning bg-opacity-10':''}">
+      <div class="lb-rank ${i===0?'gold':i===1?'silver':i===2?'bronze':''}">${i===0?'🥇':i===1?'🥈':i===2?'🥉':'#'+(i+1)}</div>
+      <img class="lb-avatar" src="${u.photoURL||'https://via.placeholder.com/38/e9ecef/6c757d?text='+encodeURIComponent((u.displayName||'U')[0])}" alt="">
+      <div class="lb-info"><div class="lb-name">${u.displayName||'User'}</div><div class="lb-wins">${u.ffUid?'FF UID: '+u.ffUid:''}</div></div>
+      <div class="lb-prize">${formatCurrency(u.winningCash)}</div>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════════
+// NOTIFICATIONS
+// ══════════════════════════════════════════
+async function loadNotifications() {
+  const el = $('notifListEl');
+  const snap = await get(ref(db,`notifications/${currentUser.uid}`));
+  if(!snap.exists()) { el.innerHTML='<div class="text-center text-muted py-4 small">No notifications.</div>'; return; }
+  const notifs = Object.entries(snap.val())
+    .map(([k,v])=>({...v,key:k}))
+    .sort((a,b)=>(b.timestamp||0)-(a.timestamp||0));
+  const iconMap = {deposit:'bi-wallet2 bg-success text-white',prize:'bi-trophy-fill bg-warning text-dark',withdrawal_approved:'bi-check-circle-fill bg-success text-white',withdrawal_rejected:'bi-x-circle-fill bg-danger text-white',ban:'bi-slash-circle-fill bg-danger text-white',broadcast:'bi-megaphone-fill bg-primary text-white',admin:'bi-shield-fill bg-primary text-white'};
+  el.innerHTML = notifs.map(n=>{
+    const ic = iconMap[n.type]||'bi-bell-fill bg-secondary text-white';
+    return `<div class="notif-item ${n.read?'':'unread'}">
+      <div class="notif-icon ${ic.split(' ').slice(1).join(' ')}"><i class="bi ${ic.split(' ')[0]}"></i></div>
+      <div class="notif-body"><div class="notif-title">${n.title||''}</div><div class="notif-text">${n.body||''}</div><div class="notif-time">${formatTime(n.timestamp)}</div></div>
+    </div>`;
+  }).join('');
+}
+
+$('markAllReadBtn').onclick = async () => {
+  const snap = await get(ref(db,`notifications/${currentUser.uid}`));
+  if(!snap.exists()) return;
+  const updates = {};
+  Object.keys(snap.val()).forEach(k => updates[`notifications/${currentUser.uid}/${k}/read`]=true);
+  await update(ref(db), updates);
+  loadNotifications();
+};
+
+$('notifBtnEl').onclick = () => showSection('notifications-section');
+
+// ══════════════════════════════════════════
+// WALLET & DEPOSIT
+// ══════════════════════════════════════════
+$('depositBtn').onclick = () => {
+  resetDepositModal();
+  new bootstrap.Modal($('depositModal')).show();
+};
+
+$('withdrawBtn').onclick = () => new bootstrap.Modal($('withdrawModal')).show();
+$('allTxBtn').onclick = () => showSection('all-transactions-section');
+
+document.querySelectorAll('.quick-amt').forEach(btn => {
+  btn.onclick = () => $('depositAmountInput').value = btn.dataset.amt;
+});
+
+function resetDepositModal() {
+  document.querySelectorAll('.deposit-step').forEach(s=>s.classList.remove('active'));
+  $('depositStep1').classList.add('active');
+  $('depositAmountInput').value='';
+  $('depositTxInput').value='';
+  hideAlert($('depositStatus'));
+  hideAlert($('verifyStatus'));
+  currentDepositId=null;
+  $('depositModalFooter').innerHTML=`
+    <button class="btn btn-secondary btn-sm me-2" data-bs-dismiss="modal">Cancel</button>
+    <button class="btn-custom btn-custom-primary" id="depositProceedBtn">Proceed to Pay</button>`;
+  $('depositProceedBtn').onclick = handleDepositProceed;
+}
+
+async function handleDepositProceed() {
+  const amount = parseFloat($('depositAmountInput').value);
+  if(!amount||amount<10) { showAlert($('depositStatus'),'Minimum deposit ৳10','warning'); return; }
+
+  // Gateway চালু আছে কিনা চেক
+  if(!appSettings.gatewayEnabled || !appSettings.rupantorApiKey) {
+    showAlert($('depositStatus'),'❌ Payment gateway এখন বন্ধ আছে। Admin-এর সাথে যোগাযোগ করুন।','danger');
+    return;
+  }
+
+  showLoader();
+  try {
+    const uid = currentUser.uid;
+
+    // Firebase-এ pending deposit record তৈরি
+    const depositRef = push(ref(db,'deposits'));
+    const depositId = depositRef.key;
+    await set(depositRef, {
+      depositId,
+      userId: uid,
+      userEmail: userData?.email || '',
+      userName: userData?.displayName || '',
+      amount: parseFloat(amount),
+      status: 'pending',
+      createdAt: Date.now(),
+    });
+    currentDepositId = depositId;
+
+    // Rupantor Pay checkout তৈরি
+    const result = await rupantorCreatePayment(amount, depositId, uid);
+
+    if(result.status === 1 && result.payment_url) {
+      await update(ref(db,`deposits/${depositId}`),{ paymentUrl: result.payment_url });
+      window.open(result.payment_url, '_blank');
+      // Verify step দেখাও
+      document.querySelectorAll('.deposit-step').forEach(s=>s.classList.remove('active'));
+      $('depositStep3').classList.add('active');
+      $('depositModalFooter').innerHTML=`
+        <button class="btn btn-secondary btn-sm me-2" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn-custom btn-custom-primary" id="verifyDepositBtn">Verify Payment</button>`;
+      $('verifyDepositBtn').onclick = handleVerifyDeposit;
+    } else {
+      await update(ref(db,`deposits/${depositId}`),{ status: 'failed' });
+      showAlert($('depositStatus'), result.message || 'Payment gateway error','danger');
+    }
+  } catch(err) {
+    showAlert($('depositStatus'), err.message||'Error creating payment','danger');
+  }
+  hideLoader();
+}
+
+async function handleVerifyDeposit() {
+  const txId = $('depositTxInput').value.trim();
+  if(!txId) { showAlert($('verifyStatus'),'Transaction ID দিন','warning'); return; }
+  if(!currentDepositId) { showAlert($('verifyStatus'),'Deposit ID missing. Please restart.','danger'); return; }
+
+  // Already completed চেক
+  const depSnap = await get(ref(db,`deposits/${currentDepositId}`));
+  const dep = depSnap.val();
+  if(dep?.status === 'completed') {
+    showAlert($('verifyStatus'),'✅ ইতিমধ্যে credited হয়েছে।','success');
+    return;
+  }
+
+  showLoader();
+  try {
+    const result = await rupantorVerifyPayment(txId);
+
+    if(result.status === 'COMPLETED') {
+      const amount = parseFloat(result.amount);
+      const uid = currentUser.uid;
+
+      // Balance আপডেট
+      const balSnap = await get(ref(db,`users/${uid}/balance`));
+      const newBal = (balSnap.val()||0) + amount;
+      await update(ref(db,`users/${uid}`),{ balance: newBal });
+
+      // Deposit record আপডেট
+      await update(ref(db,`deposits/${currentDepositId}`),{
+        status: 'completed',
+        transaction_id: txId,
+        trx_id: result.trx_id || '',
+        paymentMethod: result.payment_method || '',
+        verifiedAt: Date.now(),
+      });
+
+      // Transaction history
+      const txRef = push(ref(db,`transactions/${uid}`));
+      await set(txRef,{
+        type: 'deposit',
+        amount,
+        description: `Deposit via ${result.payment_method||'Rupantor Pay'}`,
+        transaction_id: txId,
+        status: 'completed',
+        timestamp: Date.now(),
+      });
+
+      // Notification
+      const nRef = push(ref(db,`notifications/${uid}`));
+      await set(nRef,{
+        title: '✅ Deposit Successful!',
+        body: `৳${amount} আপনার wallet-এ যোগ হয়েছে।`,
+        type: 'deposit',
+        read: false,
+        timestamp: Date.now(),
+      });
+
+      showAlert($('verifyStatus'),`✅ Deposit সফল! ৳${amount} wallet-এ যোগ হয়েছে।`,'success');
+      setTimeout(()=>bootstrap.Modal.getInstance($('depositModal'))?.hide(),2500);
+    } else {
+      await update(ref(db,`deposits/${currentDepositId}`),{ status:'failed', transaction_id:txId });
+      showAlert($('verifyStatus'), result.message || 'Payment complete হয়নি।','danger');
+    }
+  } catch(err) {
+    showAlert($('verifyStatus'),err.message||'Verification error','danger');
+  }
+  hideLoader();
+}
+
+// WITHDRAW SUBMIT
+$('withdrawSubmitBtn').onclick = async () => {
+  const amount = parseFloat($('withdrawAmountInput').value);
+  const method = $('withdrawMethodInput').value;
+  const account = $('withdrawAccountInput').value.trim();
+  const minW = appSettings.minWithdraw||50;
+
+  if(!amount||amount<minW) { showAlert($('withdrawStatus'),`Minimum withdrawal ৳${minW}`,'warning'); return; }
+  if(!account) { showAlert($('withdrawStatus'),'Account number দিন','warning'); return; }
+  if((userData?.winningCash||0) < amount) { showAlert($('withdrawStatus'),'Insufficient winning cash','danger'); return; }
+
+  showLoader();
+  try {
+    // Deduct winningCash
+    await update(ref(db,`users/${currentUser.uid}`),{winningCash:(userData.winningCash||0)-amount});
+    const wRef = push(ref(db,'withdrawals'));
+    await set(wRef,{
+      withdrawalId:wRef.key, userId:currentUser.uid, userEmail:userData?.email,
+      userName:userData?.displayName, amount, method, accountNumber:account,
+      status:'pending', requestTimestamp:Date.now()
+    });
+    await push(ref(db,`transactions/${currentUser.uid}`),{
+      type:'withdrawal',amount:-amount,description:`Withdrawal request (${method})`,status:'pending',timestamp:Date.now()
+    });
+    showAlert($('withdrawStatus'),'✅ Withdrawal request submitted!','success');
+    setTimeout(()=>bootstrap.Modal.getInstance($('withdrawModal'))?.hide(),2000);
+  } catch(err) {
+    showAlert($('withdrawStatus'),err.message,'danger');
+  }
+  hideLoader();
+};
+
+// ══════════════════════════════════════════
+// TRANSACTIONS
+// ══════════════════════════════════════════
+async function loadRecentTransactions() {
+  const snap = await get(query(ref(db,`transactions/${currentUser.uid}`), orderByChild('timestamp'), limitToLast(5)));
+  renderTransactionList($('recentTxListEl'), snap);
+}
+
+async function loadAllTransactions() {
+  const snap = await get(query(ref(db,`transactions/${currentUser.uid}`), orderByChild('timestamp'), limitToLast(50)));
+  renderTransactionList($('allTxListEl'), snap);
+}
+
+function renderTransactionList(el, snap) {
+  if(!snap.exists()) { el.innerHTML='<div class="text-center text-muted small py-3">No transactions.</div>'; return; }
+  const txs = Object.values(snap.val()).reverse();
+  const iconMap = {deposit:'bi-arrow-down-circle-fill bg-success',prize:'bi-trophy-fill bg-warning',entry_fee:'bi-controller bg-danger',withdrawal:'bi-arrow-up-circle-fill bg-danger',withdrawal_refund:'bi-arrow-down-circle-fill bg-success'};
+  el.innerHTML = txs.map(tx=>{
+    const ic = iconMap[tx.type]||'bi-circle bg-secondary';
+    const credit = tx.amount>0;
+    return `<div class="tx-item">
+      <div class="tx-icon ${ic.split(' ')[1]} text-white"><i class="bi ${ic.split(' ')[0]}"></i></div>
+      <div class="tx-info"><div class="tx-desc">${tx.description||tx.type}</div><div class="tx-date">${formatTime(tx.timestamp)}</div></div>
+      <div class="tx-amount ${credit?'credit':'debit'}">${credit?'+':'-'}৳${Math.abs(tx.amount)}</div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════
+// PROFILE
+// ══════════════════════════════════════════
+async function loadProfileData() {
+  if(!userData) return;
+  $('profileNameEl').textContent = userData.displayName||'User';
+  $('profileEmailEl').textContent = userData.email||'-';
+  $('profileReferralEl').textContent = userData.referralCode||'-';
+  if(userData.photoURL) $('profileAvatarEl').src = userData.photoURL;
+
+  // Stats from transactions
+  const txSnap = await get(ref(db,`transactions/${currentUser.uid}`));
+  const txs = txSnap.exists() ? Object.values(txSnap.val()) : [];
+  const prizes = txs.filter(t=>t.type==='prize');
+  const totalEarned = prizes.reduce((s,t)=>s+(t.amount||0),0);
+  const wins = prizes.length;
+
+  // Count tournaments joined
+  const tSnap = await get(ref(db,'tournaments'));
+  let joined = 0;
+  if(tSnap.exists()) {
+    Object.values(tSnap.val()).forEach(t=>{ if(t.registeredPlayers?.[currentUser.uid]) joined++; });
+  }
+
+  $('pTournamentsEl').textContent = joined;
+  $('pWinsEl').textContent = wins;
+  $('pEarningsEl').textContent = '৳'+totalEarned;
+
+  // Match history
+  const matchTxs = txs.filter(t=>t.type==='entry_fee'||t.type==='prize').reverse().slice(0,10);
+  if(!matchTxs.length) return;
+  $('matchHistoryEl').innerHTML = matchTxs.map(t=>`
+    <div class="tx-item">
+      <div class="tx-icon ${t.type==='prize'?'bg-warning':'bg-secondary'} text-white"><i class="bi ${t.type==='prize'?'bi-trophy-fill':'bi-controller'}"></i></div>
+      <div class="tx-info"><div class="tx-desc">${t.description}</div><div class="tx-date">${formatTime(t.timestamp)}</div></div>
+      <div class="tx-amount ${t.amount>0?'credit':'debit'}">${t.amount>0?'+':'-'}৳${Math.abs(t.amount)}</div>
+    </div>`).join('');
+
+  loadRecentTransactions();
+}
+
+// Copy referral
+$('copyReferralBtn').onclick = () => {
+  navigator.clipboard.writeText(userData?.referralCode||'').then(()=>showToast('Referral code copied!','success'));
+};
+$('shareReferralLi').onclick = () => {
+  const txt = `Gaming Tournament App-এ join করো! আমার referral code: ${userData?.referralCode||''}`;
+  if(navigator.share) navigator.share({text:txt}); else navigator.clipboard.writeText(txt).then(()=>showToast('Copied!','success'));
+};
+
+// Edit Profile
+$('editProfileLi').onclick = () => {
+  $('editNameInput').value = userData?.displayName||'';
+  $('editFFUidInput').value = userData?.ffUid||'';
+  $('editPhoneInput').value = userData?.phone||'';
+  new bootstrap.Modal($('editProfileModal')).show();
+};
+$('saveProfileBtn').onclick = async () => {
+  const name = $('editNameInput').value.trim();
+  if(!name) { showAlert($('editProfileStatus'),'Name required','warning'); return; }
+  showLoader();
+  try {
+    await update(ref(db,`users/${currentUser.uid}`),{displayName:name, ffUid:$('editFFUidInput').value.trim(), phone:$('editPhoneInput').value.trim()});
+    showAlert($('editProfileStatus'),'✅ Profile updated!','success');
+    setTimeout(()=>bootstrap.Modal.getInstance($('editProfileModal'))?.hide(),1500);
+  } catch(err) { showAlert($('editProfileStatus'),err.message,'danger'); }
+  hideLoader();
+};
+
+// Change Password
+$('changePasswordLi').onclick = () => new bootstrap.Modal($('changePasswordModal')).show();
+$('changePassBtn').onclick = async () => {
+  const pw = $('newPasswordInput').value;
+  if(!pw||pw.length<6) { showAlert($('changePassStatus'),'Min 6 characters','warning'); return; }
+  showLoader();
+  try {
+    await updatePassword(currentUser, pw);
+    showAlert($('changePassStatus'),'✅ Password updated!','success');
+    setTimeout(()=>bootstrap.Modal.getInstance($('changePasswordModal'))?.hide(),1500);
+  } catch(err) { showAlert($('changePassStatus'),err.message,'danger'); }
+  hideLoader();
+};
+
+// Logout
+$('logoutLi').onclick = async () => {
+  if(confirm('Logout করবেন?')) { await signOut(auth); }
+};
+
+// ══════════════════════════════════════════
+// SCREENSHOT UPLOAD
+// ══════════════════════════════════════════
+window.openScreenshot = (tId) => {
+  currentScreenshotTournamentId = tId;
+  screenshotBase64 = null;
+  $('uploadZone').classList.remove('has-file');
+  $('screenshotPreview').style.display='none';
+  $('killCountInput').value='';
+  hideAlert($('screenshotStatus'));
+  new bootstrap.Modal($('screenshotModal')).show();
+};
+
+$('uploadZone').onclick = () => $('screenshotFileInput').click();
+$('screenshotFileInput').onchange = (e) => {
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    screenshotBase64 = ev.target.result;
+    $('screenshotPreviewImg').src = screenshotBase64;
+    $('screenshotPreview').style.display='block';
+    $('uploadZone').classList.add('has-file');
+    $('uploadZone').innerHTML='<i class="bi bi-check-circle-fill text-success fs-2 d-block mb-2"></i><span class="text-success">Image selected</span><input type="file" id="screenshotFileInput" accept="image/*" style="display:none">';
+    $('uploadZone').onclick = () => $('screenshotFileInput').click();
+  };
+  reader.readAsDataURL(file);
+};
+
+$('submitScreenshotBtn').onclick = async () => {
+  if(!screenshotBase64) { showAlert($('screenshotStatus'),'Screenshot select করুন','warning'); return; }
+  showLoader();
+  try {
+    const resultRef = push(ref(db,`results/${currentScreenshotTournamentId}`));
+    await set(resultRef,{
+      userId: currentUser.uid,
+      displayName: userData?.displayName,
+      screenshotBase64, // NOTE: ImgBB বা Firebase Storage ব্যবহার করলে ভালো হয়
+      killCount: parseInt($('killCountInput').value)||0,
+      submittedAt: Date.now(),
+      status: 'pending'
+    });
+    showAlert($('screenshotStatus'),'✅ Result submitted! Admin review করবে।','success');
+    setTimeout(()=>bootstrap.Modal.getInstance($('screenshotModal'))?.hide(),2000);
+  } catch(err) { showAlert($('screenshotStatus'),err.message,'danger'); }
+  hideLoader();
+};
+
+// ══════════════════════════════════════════
+// LOGIN / SIGNUP
+// ══════════════════════════════════════════
+$('loginBtn').onclick = async () => {
+  const email=$('loginEmail').value.trim(), pass=$('loginPassword').value;
+  if(!email||!pass) { showAlert($('loginStatus'),'Email & password দিন','warning'); return; }
+  showLoader();
+  try {
+    await signInWithEmailAndPassword(auth, email, pass);
+  } catch(err) { showAlert($('loginStatus'),err.message,'danger'); }
+  hideLoader();
+};
+
+$('signupBtn').onclick = async () => {
+  const name=$('signupName').value.trim(), email=$('signupEmail').value.trim(), pass=$('signupPassword').value, ref_code=$('signupReferral').value.trim().toUpperCase();
+  if(!name||!email||!pass) { showAlert($('signupStatus'),'All fields required','warning'); return; }
+  if(pass.length<6) { showAlert($('signupStatus'),'Password min 6 characters','warning'); return; }
+  showLoader();
+  try {
+    const cred = await createUserWithEmailAndPassword(auth, email, pass);
+    const uid = cred.user.uid;
+    const myCode = generateCode(8);
+    const newUser = { uid, email, displayName:name, balance:0, winningCash:0, referralCode:myCode, joinedAt:Date.now() };
+
+    // Referral bonus
+    if(ref_code) {
+      const rSnap = await get(query(ref(db,'users'), orderByChild('referralCode'), equalTo(ref_code)));
+      if(rSnap.exists()) {
+        const [refUid, refData] = Object.entries(rSnap.val())[0];
+        const bonus = appSettings.referralBonus||20;
+        await update(ref(db,`users/${refUid}`),{balance:(refData.balance||0)+bonus});
+        await push(ref(db,`transactions/${refUid}`),{type:'referral',amount:bonus,description:`Referral bonus: ${name}`,status:'completed',timestamp:Date.now()});
+        newUser.referredBy = refUid;
+      }
+    }
+
+    await set(ref(db,`users/${uid}`), newUser);
+  } catch(err) { showAlert($('signupStatus'),err.message,'danger'); }
+  hideLoader();
+};
+
+$('toSignupBtn').onclick = () => { $('loginView').style.display='none'; $('signupView').style.display='block'; };
+$('toLoginBtn').onclick = () => { $('signupView').style.display='none'; $('loginView').style.display='block'; };
+$('forgotBtn').onclick = async () => {
+  const email=$('loginEmail').value.trim();
+  if(!email) { showAlert($('loginStatus'),'Email দিন','warning'); return; }
+  await sendPasswordResetEmail(auth,email);
+  showAlert($('loginStatus'),'✅ Password reset email sent!','success');
+};
+
+// ══════════════════════════════════════════
+// BOTTOM NAV
+// ══════════════════════════════════════════
+document.querySelectorAll('.nav-item[data-section]').forEach(btn => {
+  btn.onclick = () => showSection(btn.dataset.section);
+});
+document.querySelectorAll('.tab-item[data-tab]').forEach(btn => {
+  btn.onclick = () => filterTournamentsByTab(btn.dataset.tab);
+});
+
+// ══════════════════════════════════════════
+// UTILITIES
+// ══════════════════════════════════════════
+function showToast(msg, type='success') {
+  const toast = document.createElement('div');
+  toast.style.cssText=`position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:${type==='success'?'#198754':'#DC3545'};color:#fff;padding:10px 20px;border-radius:8px;z-index:9999;font-size:.88rem;box-shadow:0 4px 12px rgba(0,0,0,.2)`;
+  toast.textContent=msg;
+  document.body.appendChild(toast);
+  setTimeout(()=>toast.remove(),3000);
+}
+
+window.copyText = (id) => {
+  const val = document.getElementById(id)?.value;
+  if(val) navigator.clipboard.writeText(val).then(()=>showToast('Copied!','success'));
+};
+</script>
+</body>
+</html>
